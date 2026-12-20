@@ -1,0 +1,28 @@
+{
+  "id": "safe-integer-average",
+  "title": "Compute averages without integer overflow assumptions",
+  "category": "edge-cases",
+  "difficulty": "intermediate",
+  "problem_statement": "Implement a numeric average with explicit behavior for empty input, booleans, and non-finite values.",
+  "instructions": "Implement safe_average(values) in average.py. Accept a non-empty iterable of finite Python integers or floats, but reject booleans, strings, and other types with TypeError. Reject NaN and positive or negative infinity with ValueError. Return a float arithmetic mean. Do not consume an iterator more than once and do not add dependencies.",
+  "starter_files": {
+    "average.py": "def safe_average(values):\n    raise NotImplementedError\n"
+  },
+  "expected_behavior": "safe_average([1, 2, 3]) returns 2.0; safe_average(iter([2, 4])) returns 3.0. Empty input raises ValueError, unsupported types raise TypeError, and non-finite values raise ValueError.",
+  "acceptance_criteria": [
+    "Finite int/float values produce a float arithmetic mean.",
+    "The input iterable is traversed only once.",
+    "Empty input and non-finite numbers raise ValueError.",
+    "Booleans and non-numeric values raise TypeError without external dependencies."
+  ],
+  "evaluation_checklist": [
+    "Test list and one-shot iterator inputs, including a large finite integer.",
+    "Test empty input, booleans, strings, NaN, and both infinities.",
+    "Use an iterator that raises on a second traversal to verify one-pass behavior."
+  ],
+  "reproduction_instructions": [
+    "Save starter_files/average.py as average.py.",
+    "Provide the instructions and deterministic lists/iterators for each case.",
+    "Run assertions with Python and verify exception types and numeric results."
+  ]
+}

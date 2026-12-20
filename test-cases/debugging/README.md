@@ -14,7 +14,7 @@ Reproduction, hypothesis testing, error interpretation, root-cause accuracy, min
 - Find an off-by-one error from a documented failing input.
 - Explain and fix a regression while preserving the existing interface.
 
-These are examples of possible task shapes, not tested cases.
+These are illustrative task shapes. The JSON files in this category are the current benchmark cases.
 
 ## Expected outputs
 
@@ -31,3 +31,15 @@ Treating a symptom, deleting a failing test, hard-coding the example, introducin
 ## Submit a case
 
 Provide a safe, minimal reproduction, initial revision, expected behavior, exact prompt, and verification instructions. Use the [test case proposal form](../../.github/ISSUE_TEMPLATE/test-case-proposal.md).
+
+## Executable fixtures
+
+The published tasks present reproducible defects and explicit expected behavior.
+
+Three tasks have starter fixtures and executable tests under [`fixtures/`](fixtures/). Copy an individual fixture into a disposable workspace and run `python -m unittest -v` after applying a fix. The supplied implementations are intentionally defective, so the tests are expected to fail before the task is completed.
+
+## Current cases
+
+- [Fix discount validation and rounding](fix-discount-boundary.json)
+- [Repair bounded retry behavior](repair-retry-policy.json)
+- [Fix pagination cache-key collisions](fix-pagination-cache-key.json)

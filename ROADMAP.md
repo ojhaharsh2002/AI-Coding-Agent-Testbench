@@ -10,14 +10,16 @@ This roadmap describes possible future work, not completed features. Priorities 
 
 ## Test case expansion
 
-- Planned: curate small, self-contained cases across the documented categories.
+- Completed: publish an initial set of 18 task specifications (three per category).
+- Completed: add runnable starter fixtures and acceptance tests for selected code-generation and debugging cases.
 - Planned: define guidance for versioning cases and preserving their initial state.
 - Planned: include cases that test safety, uncertainty, and clarification behavior where appropriate.
 
 ## Automated evaluation tools
 
-- Planned: investigate optional tooling for validating test-case metadata and report completeness.
+- Completed: add dependency-free test-case metadata validation and local JSON/CSV evaluation record commands.
 - Planned: assess whether a local runner can be built without requiring credentials or sending code to external services.
+- Planned: investigate report-completeness validation.
 - No agent integrations or execution runner are currently implemented.
 
 ## Result visualization

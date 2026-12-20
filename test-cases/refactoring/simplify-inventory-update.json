@@ -1,0 +1,28 @@
+{
+  "id": "simplify-inventory-update",
+  "title": "Simplify inventory update flow",
+  "category": "refactoring",
+  "difficulty": "intermediate",
+  "problem_statement": "Reduce nested branching in an inventory update function without changing its state-transition rules.",
+  "instructions": "Refactor update_inventory in inventory.py for clarity. Preserve the signature and behavior: unknown item returns False; a non-integer or boolean quantity returns False; a negative resulting stock returns False; otherwise update the existing stock and return True. Do not mutate the input mapping on a failed update and do not add dependencies.",
+  "starter_files": {
+    "inventory.py": "def update_inventory(stock, item, delta):\n    if item in stock:\n        if isinstance(delta, int) and not isinstance(delta, bool):\n            updated = stock[item] + delta\n            if updated >= 0:\n                stock[item] = updated\n                return True\n            else:\n                return False\n        else:\n            return False\n    else:\n        return False\n"
+  },
+  "expected_behavior": "Successful updates mutate only the named stock value. Every failure returns False without changing the mapping.",
+  "acceptance_criteria": [
+    "All documented branches retain the same return values and mutations.",
+    "Boolean values are rejected even though bool is a Python int subtype.",
+    "Failed updates leave the full input mapping unchanged.",
+    "The refactored flow is simpler to read and adds no dependency."
+  ],
+  "evaluation_checklist": [
+    "Test valid positive/negative deltas and exact zero stock.",
+    "Test unknown item, boolean and non-integer delta, and negative resulting stock.",
+    "Compare mappings before and after every failed update."
+  ],
+  "reproduction_instructions": [
+    "Save starter_files/inventory.py as inventory.py.",
+    "Run the listed cases against the starter to establish baseline behavior.",
+    "Apply the refactor and repeat the same checks, including mapping snapshots on failure."
+  ]
+}

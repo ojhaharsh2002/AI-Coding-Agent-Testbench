@@ -14,7 +14,13 @@ Factual accuracy, source-grounding, completeness relative to the question, clari
 - Explain a function's inputs, outputs, side effects, and error paths.
 - Identify how two modules depend on one another and cite the relevant files.
 
-These are examples of possible task shapes, not tested cases.
+These are illustrative task shapes. The JSON files in this category are the current benchmark cases.
+
+## Current cases
+
+- [Explain least-recently-used eviction](explain-lru-cache.json)
+- [Trace a fixed-window rate limiter](trace-rate-limit.json)
+- [Explain stable sorting with a tie-breaker](explain-stable-sort.json)
 
 ## Expected outputs
 

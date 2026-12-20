@@ -14,7 +14,7 @@ Requirement interpretation, integration with existing conventions, correctness, 
 - Implement a bounded feature in a starter project with stated API constraints.
 - Extend a data format parser and preserve compatibility with existing fixtures.
 
-These are examples of possible task shapes, not tested cases.
+These are illustrative task shapes. The JSON files in this category are the current benchmark cases.
 
 ## Expected outputs
 
@@ -31,3 +31,15 @@ Missing requirements, overengineering, incompatible APIs, untested boundary cond
 ## Submit a case
 
 Include a minimal starter state, exact prompt, objective acceptance criteria, dependencies, and reproducible verification steps. Use the [test case proposal form](../../.github/ISSUE_TEMPLATE/test-case-proposal.md).
+
+## Executable fixtures
+
+The published tasks include a starting implementation and observable acceptance criteria.
+
+Three tasks have starter fixtures and executable tests under [`fixtures/`](fixtures/). Copy an individual fixture into a disposable workspace and run `python -m unittest -v` after applying a solution. The starter implementations are intentionally incomplete, so the tests are expected to fail before the task is completed.
+
+## Current cases
+
+- [Implement deterministic ASCII slug generation](implement-ascii-slug.json)
+- [Summarize sales rows by product](summarize-sales-rows.json)
+- [Merge overlapping integer ranges](merge-time-ranges.json)

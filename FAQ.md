@@ -2,7 +2,7 @@
 
 ## What is this project?
 
-It is a community testbench for documenting how AI coding agents perform on specific, reproducible software tasks. The repository currently contains documentation and templates, not an automated benchmark runner or published results.
+It is a community testbench with curated task specifications, local metadata/scoring utilities, documentation, and contribution templates. It is not an agent execution runner, and no agent evaluation results have been published.
 
 ## Why compare coding agents?
 

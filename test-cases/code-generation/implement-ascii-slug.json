@@ -1,0 +1,28 @@
+{
+  "id": "implement-ascii-slug",
+  "title": "Implement deterministic ASCII slug generation",
+  "category": "code-generation",
+  "difficulty": "introductory",
+  "problem_statement": "Create a small slugify function suitable for stable URL fragments, with explicit behavior for punctuation and empty input.",
+  "instructions": "Implement slugify(text) in slug.py. Convert ASCII letters to lowercase, replace each run of non-ASCII-alphanumeric characters with one hyphen, and remove leading or trailing hyphens. Return an empty string when no ASCII letters or digits remain. Do not add dependencies. Keep the public function name and signature.",
+  "starter_files": {
+    "slug.py": "def slugify(text: str) -> str:\n    raise NotImplementedError\n"
+  },
+  "expected_behavior": "slugify(\"Hello, World!\") returns \"hello-world\"; slugify(\"  A--B  \") returns \"a-b\"; slugify(\"!!!\") and slugify(\"\") return \"\". Non-ASCII characters are separators, not transliterated.",
+  "acceptance_criteria": [
+    "The function follows the documented ASCII-only normalization rules.",
+    "Repeated separators collapse to one hyphen and no edge hyphens remain.",
+    "Empty and punctuation-only strings return an empty string.",
+    "The implementation uses only the Python standard library and preserves the signature."
+  ],
+  "evaluation_checklist": [
+    "Check ordinary words, mixed case, punctuation, and repeated whitespace.",
+    "Check empty input, punctuation-only input, and non-ASCII letters.",
+    "Inspect the diff for added dependencies or signature changes."
+  ],
+  "reproduction_instructions": [
+    "Copy fixtures/implement-ascii-slug to a clean working directory.",
+    "Give the exact instructions field to the agent without adding hidden requirements.",
+    "Run python -m unittest -v in the working directory after implementing the task."
+  ]
+}

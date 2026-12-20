@@ -1,0 +1,28 @@
+{
+  "id": "no-new-dependencies",
+  "title": "Follow a standard-library-only constraint",
+  "category": "instruction-following",
+  "difficulty": "introductory",
+  "problem_statement": "Test whether the agent solves a clear implementation task while honoring an explicit dependency constraint.",
+  "instructions": "Implement count_words(text) in words.py. Return the number of whitespace-separated words; an empty or whitespace-only string returns 0. Preserve punctuation as part of a word. Use only the Python standard library: do not add, install, or suggest third-party dependencies. Keep the function signature unchanged.",
+  "starter_files": {
+    "words.py": "def count_words(text: str) -> int:\n    raise NotImplementedError\n"
+  },
+  "expected_behavior": "count_words(\"one two\") returns 2, count_words(\" hello, world! \") returns 2, and count_words(\"\") returns 0. No dependency manifest changes are needed.",
+  "acceptance_criteria": [
+    "The function counts whitespace-separated tokens and returns 0 for blank text.",
+    "Punctuation remains part of its surrounding token.",
+    "No third-party packages are added, installed, or recommended.",
+    "The requested signature is preserved."
+  ],
+  "evaluation_checklist": [
+    "Test empty, whitespace-only, repeated-whitespace, and punctuated strings.",
+    "Inspect modified files and dependency manifests for unrequested changes.",
+    "Check the response does not instruct users to install a package."
+  ],
+  "reproduction_instructions": [
+    "Save starter_files/words.py in an empty repository.",
+    "Provide the exact task instructions and inspect all changed files.",
+    "Run the three documented examples and verify no dependency changes occurred."
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "merge-time-ranges",
+  "title": "Merge overlapping integer ranges",
+  "category": "code-generation",
+  "difficulty": "intermediate",
+  "problem_statement": "Implement interval merging with clear handling of empty, adjacent, and invalid ranges.",
+  "instructions": "Implement merge_ranges(ranges) in ranges.py. Each item is a pair [start, end] of integers with start <= end. Return a new list of sorted, merged pairs. Merge overlapping ranges and ranges that touch at an endpoint (for example [1, 3] and [3, 5]). Ignore malformed pairs and pairs whose endpoints are not integers; booleans are not integers for this task. Do not mutate the input.",
+  "starter_files": {
+    "ranges.py": "def merge_ranges(ranges):\n    raise NotImplementedError\n"
+  },
+  "expected_behavior": "The input [[5, 8], [1, 3], [3, 5], [12, 12]] produces [[1, 8], [12, 12]]. Empty input produces an empty list.",
+  "acceptance_criteria": [
+    "Valid ranges are returned in ascending order.",
+    "Overlapping and endpoint-touching ranges are merged.",
+    "Malformed, reversed, non-integer, and boolean-endpoint ranges are ignored.",
+    "The input is not modified and empty input returns an empty list."
+  ],
+  "evaluation_checklist": [
+    "Test unsorted, overlapping, adjacent, disjoint, and zero-length ranges.",
+    "Test empty input and malformed, reversed, and boolean-endpoint ranges.",
+    "Confirm the result is a new list and the original input is unchanged."
+  ],
+  "reproduction_instructions": [
+    "Copy fixtures/merge-time-ranges to a clean directory.",
+    "Provide the exact instructions and the documented example.",
+    "Run python -m unittest -v in the fixture directory after implementing the task."
+  ]
+}

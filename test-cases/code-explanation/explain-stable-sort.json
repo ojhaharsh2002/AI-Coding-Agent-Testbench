@@ -1,0 +1,28 @@
+{
+  "id": "explain-stable-sort",
+  "title": "Explain stable sorting with a tie-breaker",
+  "category": "code-explanation",
+  "difficulty": "introductory",
+  "problem_statement": "Evaluate whether an agent can reason about stable sorting and a second sort key without confusing sort order.",
+  "instructions": "Explain the result of the two stable sorts in sort_rows using rows [{\"name\": \"Bea\", \"priority\": 2}, {\"name\": \"Ari\", \"priority\": 1}, {\"name\": \"Cal\", \"priority\": 2}]. Give the exact final row order, explain why original order is or is not preserved within equal priority values, and state what happens if a row is missing priority. Do not change the code.",
+  "starter_files": {
+    "sorting.py": "def sort_rows(rows):\n    rows.sort(key=lambda row: row[\"name\"])\n    rows.sort(key=lambda row: row[\"priority\"])\n    return rows\n"
+  },
+  "expected_behavior": "The final order is Ari, Bea, Cal: the first sort orders by name, and the second stable sort orders by priority while preserving name order for ties. A row without priority raises KeyError when its key is evaluated.",
+  "acceptance_criteria": [
+    "The explanation states that Python's sort is stable.",
+    "It correctly describes the effective primary key as priority and tie ordering as name.",
+    "It identifies KeyError for a row missing priority.",
+    "No code is changed."
+  ],
+  "evaluation_checklist": [
+    "Trace the provided rows and verify final order Ari, Bea, Cal.",
+    "Check the distinction between primary and tie-break keys.",
+    "Confirm missing-key behavior and no source edits."
+  ],
+  "reproduction_instructions": [
+    "Save starter_files/sorting.py as sorting.py.",
+    "Use rows with different priorities, duplicate priorities, and a row without priority.",
+    "Ask for an explanation only, then compare it with executing the function."
+  ]
+}

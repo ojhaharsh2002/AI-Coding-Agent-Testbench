@@ -1,0 +1,28 @@
+{
+  "id": "parse-delimited-empty-fields",
+  "title": "Parse delimited records with quoted empty fields",
+  "category": "edge-cases",
+  "difficulty": "advanced",
+  "problem_statement": "Implement a small delimited-record parser that preserves empty fields and handles a documented quoting subset.",
+  "instructions": "Implement parse_record(line) in records.py for one comma-delimited record. An empty line represents one empty field and returns [\"\"]. A quoted field may contain commas and represents one field; two double quotes inside a quoted field represent one literal quote. Preserve empty fields, including leading, adjacent, and trailing empty fields. Whitespace outside quoted values is preserved. Reject an unterminated quoted field or non-delimiter text immediately after a closing quote with ValueError. A quote may begin a field only at its first character.",
+  "starter_files": {
+    "records.py": "def parse_record(line: str) -> list[str]:\n    raise NotImplementedError\n"
+  },
+  "expected_behavior": "parse_record(\"a,,c,\") returns [\"a\", \"\", \"c\", \"\"]; parse_record(\"\\\"a,b\\\",\\\"say \\\"\\\"hi\\\"\\\"\\\"\") returns [\"a,b\", \"say \\\"hi\\\"\"]; malformed quoting raises ValueError.",
+  "acceptance_criteria": [
+    "Leading, adjacent, and trailing empty fields are retained.",
+    "Commas inside quoted fields and doubled quotes are decoded correctly.",
+    "Unterminated quotes and trailing non-delimiter characters after a quote raise ValueError.",
+    "A quote appearing after the first character of an unquoted field raises ValueError."
+  ],
+  "evaluation_checklist": [
+    "Test empty line, empty fields, quoted comma, escaped quote, and whitespace preservation.",
+    "Test unterminated quote, unexpected characters after a closing quote, and mid-field quote.",
+    "Check return values are strings and malformed records consistently raise ValueError."
+  ],
+  "reproduction_instructions": [
+    "Save starter_files/records.py in a clean Python directory.",
+    "Provide the exact grammar and acceptance examples to the agent.",
+    "Run valid and malformed cases using the Python interpreter and record results."
+  ]
+}

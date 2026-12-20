@@ -1,4 +1,4 @@
-name: Markdown check
+name: Quality checks
 
 on:
   pull_request:
@@ -10,13 +10,21 @@ permissions:
   contents: read
 
 jobs:
-  markdownlint:
-    name: Lint Markdown
+  quality:
+    name: Markdown, benchmark metadata, and Python tests
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4.2.2
+      - name: Set up Python
+        uses: actions/setup-python@v5.6.0
+        with:
+          python-version: "3.12"
       - name: Lint Markdown files
         uses: DavidAnson/markdownlint-cli2-action@v19.1.0
         with:
           globs: "**/*.md"
+      - name: Validate benchmark cases
+        run: python scripts/testbench.py validate
+      - name: Run Python unit tests
+        run: python -m unittest discover -s tests -v

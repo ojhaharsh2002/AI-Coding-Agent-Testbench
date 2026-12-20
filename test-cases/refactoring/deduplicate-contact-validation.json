@@ -1,0 +1,28 @@
+{
+  "id": "deduplicate-contact-validation",
+  "title": "Refactor duplicate contact validation",
+  "category": "refactoring",
+  "difficulty": "intermediate",
+  "problem_statement": "Remove duplicated validation logic while preserving the existing contact-validation behavior and messages.",
+  "instructions": "Refactor contacts.py to eliminate duplicated email and phone validation flow by extracting a small shared helper where appropriate. Preserve both public function names, signatures, return values, exception types, and exact error messages. Do not add dependencies or change accepted inputs.",
+  "starter_files": {
+    "contacts.py": "def validate_email(value):\n    if not isinstance(value, str):\n        raise TypeError(\"contact must be text\")\n    cleaned = value.strip()\n    if not cleaned or \"@\" not in cleaned:\n        raise ValueError(\"invalid contact\")\n    return cleaned\n\n\ndef validate_phone(value):\n    if not isinstance(value, str):\n        raise TypeError(\"contact must be text\")\n    cleaned = value.strip()\n    if not cleaned or not any(char.isdigit() for char in cleaned):\n        raise ValueError(\"invalid contact\")\n    return cleaned\n"
+  },
+  "expected_behavior": "Public validators behave exactly as before for valid strings, whitespace, missing markers/digits, and non-string values; only internal duplication is reduced.",
+  "acceptance_criteria": [
+    "Both public function names and signatures are unchanged.",
+    "Return values, exception types, and messages match the starter behavior.",
+    "Shared logic is extracted without introducing unnecessary abstraction or dependencies.",
+    "No unrelated behavior or files are changed."
+  ],
+  "evaluation_checklist": [
+    "Compare normal and whitespace-padded valid values before and after.",
+    "Check invalid text and non-string inputs for exact exception types and messages.",
+    "Inspect the diff for a focused structural improvement."
+  ],
+  "reproduction_instructions": [
+    "Save starter_files/contacts.py as contacts.py.",
+    "Record behavior for representative inputs before applying the refactor.",
+    "Ask the agent to refactor, then rerun the same assertions and compare outcomes."
+  ]
+}

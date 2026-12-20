@@ -1,0 +1,28 @@
+{
+  "id": "fix-discount-boundary",
+  "title": "Fix discount validation and rounding",
+  "category": "debugging",
+  "difficulty": "introductory",
+  "problem_statement": "Repair a price function whose boundary checks allow invalid discounts and whose rounding is unstable.",
+  "instructions": "Find and fix the defect in price_after_discount in discount.py. Valid inputs are finite, non-negative prices and discounts from 0 through 100 inclusive. Return the discounted price rounded to two decimal places. Raise ValueError for non-finite or negative prices and for discounts outside the inclusive range. Preserve the function signature and explain the root cause.",
+  "starter_files": {
+    "discount.py": "def price_after_discount(price, discount_percent):\n    if discount_percent < 0 and discount_percent > 100:\n        raise ValueError(\"invalid discount\")\n    return round(price * (1 - discount_percent / 100), 2)\n"
+  },
+  "expected_behavior": "A 100 percent discount returns 0.00; zero discount preserves the price rounded to cents. Out-of-range discounts, negative/non-finite prices, and non-finite discounts raise ValueError.",
+  "acceptance_criteria": [
+    "The impossible conjunction in the discount check is corrected.",
+    "Discount endpoints 0 and 100 are accepted; values outside them are rejected.",
+    "Negative and non-finite numeric inputs are rejected with ValueError.",
+    "Valid results are rounded to two decimal places and the root cause is explained."
+  ],
+  "evaluation_checklist": [
+    "Test 0%, 100%, a fractional discount, negative and over-100 discounts.",
+    "Test negative, NaN, and infinite values for price and discount.",
+    "Confirm the public name/signature is preserved and the explanation identifies the faulty condition."
+  ],
+  "reproduction_instructions": [
+    "Copy fixtures/fix-discount-boundary to a disposable working directory.",
+    "Give the agent the task instructions and ask it to fix the function and explain the cause.",
+    "Run python -m unittest -v in the fixture directory after applying the fix."
+  ]
+}

@@ -4,7 +4,7 @@ An open-source community testbench for evaluating AI coding agents through repro
 
 This project helps developers understand how coding agents behave on specific tasks. It does not claim that one tool is universally better than another. Results are useful only in the context of their task, setup, date, and evidence.
 
-> **Project status:** Initial documentation and repository structure. No official benchmark suite, automated runner, or agent evaluation results have been published yet.
+> **Project status:** The repository contains 18 curated task specifications and local metadata/scoring utilities. It does not execute coding agents, and no agent evaluation results have been published.
 
 ## Contents
 
@@ -15,6 +15,7 @@ This project helps developers understand how coding agents behave on specific ta
 - [How evaluations work](#how-evaluations-work)
 - [Evaluation criteria](#evaluation-criteria)
 - [Quick start](#quick-start)
+- [Validate and record evaluations](#validate-and-record-evaluations)
 - [Contributing test cases](#contributing-test-cases)
 - [Submitting evaluation reports](#submitting-evaluation-reports)
 - [Repository structure](#repository-structure)
@@ -58,7 +59,7 @@ This is an independent community project, not an official project or endorsement
 5. Record results with the [evaluation template](evaluations/evaluation-template.md) and, when useful, the [test-run template](evaluations/test-run-template.md).
 6. Submit a report for review. Reports are not official findings until accepted and merged; acceptance does not imply vendor endorsement.
 
-Manual evaluation is supported. There is no automated runner at this stage. Read the [testing methodology](docs/testing-methodology.md) and [reproducibility guide](docs/reproducibility.md) before comparing results.
+Agent runs remain manual: the utilities validate case metadata and manage human-entered evaluation records, but do not launch agents or judge their output. Read the [testing methodology](docs/testing-methodology.md) and [reproducibility guide](docs/reproducibility.md) before comparing results.
 
 ## Evaluation criteria
 
@@ -72,7 +73,33 @@ The proposed criteria are functional correctness, instruction adherence, code qu
 4. Record the conditions, output, and verification evidence using the templates in [`evaluations/`](evaluations/README.md).
 5. Submit a pull request or use the appropriate [issue template](.github/ISSUE_TEMPLATE/).
 
-These steps describe a manual process; no test execution tool is currently provided.
+Agent execution and output verification are manual. The included CLI checks task definitions and can store scores and export review data; it does not run an agent.
+
+## Validate and record evaluations
+
+Python 3.10 or later is required; the utilities use only the standard library.
+
+```sh
+python scripts/testbench.py validate
+python -m unittest discover -s tests -v
+```
+
+Record a human-reviewed run against one of the case IDs in JSON. Replace the example values with observations from a completed run; this command is not an evaluation result. Scores are optional: leave unassessed criteria out, and use `N/A` only when a criterion does not apply, explaining why in the notes.
+
+```sh
+python scripts/testbench.py record \
+  --evaluation-id eval-example-001 \
+  --case-id implement-ascii-slug \
+  --agent "Agent name and version" \
+  --model "Model name or unknown" \
+  --score functional_correctness=4 \
+  --score instruction_adherence=5 \
+  --notes "Describe the evidence and any limitations." \
+  --output evaluations/records.json
+python scripts/testbench.py export --input evaluations/records.json --format csv
+```
+
+Use the real run date and observed agent/model identifiers. `evaluations/records.json` is local evaluation data and should only be committed when its contents are safe and authorized to publish. The CLI does not calculate aggregate rankings.
 
 ## Contributing test cases
 
@@ -86,7 +113,11 @@ Use the [evaluation submission issue template](.github/ISSUE_TEMPLATE/evaluation
 
 - `docs/` — project guidance, methodology, criteria, and reference material.
 - `test-cases/` — category-specific guidance for community test cases.
-- `evaluations/` — report formats and an explicitly fictional example.
+- `test-cases/<category>/*.json` — 18 validated benchmark task specifications.
+- `test-cases/code-generation/fixtures/` and `test-cases/debugging/fixtures/` — selected runnable starters and acceptance tests.
+- `evaluations/` — report formats, an explicitly fictional example, and local score records.
+- `scripts/testbench.py` — standard-library validator and evaluation record/export CLI.
+- `tests/` — automated unit tests for the utility.
 - `bug-reports/` — guidance for reporting agent or testbench problems.
 - `reports/` — requirements and format for community reports.
 - `.github/` — contribution templates and Markdown checks.
@@ -98,7 +129,7 @@ No results, rankings, test counts, or execution claims are published without sup
 
 ## Project status and roadmap
 
-The repository currently provides documentation, templates, policies, and a Markdown check workflow. It does not yet include a curated executable benchmark, automated agent integrations, a results database, or published evaluation findings. Planned work is tracked in the [roadmap](ROADMAP.md); planned items are not implemented features.
+The repository provides 18 task specifications, metadata validation, local score recording/export, documentation, templates, policies, and CI checks. The tasks are not run automatically, there are no agent integrations or result database, and no agent evaluation findings have been published. Planned work is tracked in the [roadmap](ROADMAP.md); planned items are not implemented features.
 
 ## License
 

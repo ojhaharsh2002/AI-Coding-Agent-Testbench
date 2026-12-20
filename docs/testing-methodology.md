@@ -37,3 +37,19 @@ Record model and agent versions as shown by the provider. If a version cannot be
 ## Deviations and incomplete runs
 
 Record unavailable tools, network failures, interruptions, timeouts, missing prerequisites, and other deviations. If a run cannot be completed, mark it incomplete and explain why. Do not convert an incomplete run into a successful result or infer results that were not observed.
+
+## Running and verifying a task
+
+The testbench publishes task specifications for controlled, human-supervised evaluation. A task describes an objective, a prompt, starter files, expected behavior, criteria, and a reproduction procedure. Tasks are intended to be run in isolated copies of their fixtures; the repository does not automate agent execution.
+
+Choose a case relevant to the question being evaluated. Use the exact instructions in the case and preserve the original starter state for each run. Record the case ID and repository revision, agent/model/version, date, operating environment, configuration, permissions, prompt, and any retries or interventions. Apply the same setup across agents when comparing results, or disclose differences that could affect outcomes.
+
+Verify the result using the case acceptance criteria and its reproduction instructions. Run prescribed tests where available; do not treat an agent's own claim that tests passed as evidence. Preserve safe, shareable output and distinguish directly observed facts from reviewer interpretation.
+
+## Local checks
+
+From the repository root, `python scripts/testbench.py validate` checks case metadata and duplicate IDs. `python -m unittest discover -s tests -v` runs the utility's tests. These checks do not evaluate coding agents or guarantee that a task prompt has only one valid solution.
+
+## Reporting
+
+Use the [evaluation template](../evaluations/evaluation-template.md) and [test-run template](../evaluations/test-run-template.md). Report score coverage, missing values, N/A reasons, test outcomes, and limitations. Do not rank agents based on a single case or claim an unperformed verification.

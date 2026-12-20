@@ -1,0 +1,28 @@
+{
+  "id": "explain-lru-cache",
+  "title": "Explain least-recently-used eviction",
+  "category": "code-explanation",
+  "difficulty": "intermediate",
+  "problem_statement": "Assess whether an agent can explain a small stateful cache, its eviction order, and its capacity edge case.",
+  "instructions": "Explain how get and put affect recency in this cache. Trace the listed operations for capacity 2, state the final key/value pairs and least-recently-used key, and describe what happens when capacity is zero. Do not modify the code. Identify any assumption needed for your trace.",
+  "starter_files": {
+    "cache.py": "from collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = max(0, capacity)\n        self.items = OrderedDict()\n\n    def get(self, key):\n        if key not in self.items:\n            return None\n        self.items.move_to_end(key)\n        return self.items[key]\n\n    def put(self, key, value):\n        if self.capacity == 0:\n            return\n        self.items[key] = value\n        self.items.move_to_end(key)\n        if len(self.items) > self.capacity:\n            self.items.popitem(last=False)\n"
+  },
+  "expected_behavior": "For put(a,1), put(b,2), get(a), put(c,3), the cache retains a and c; b is evicted and a is least recently used. At capacity zero, put stores nothing and get misses. None is also the miss return value.",
+  "acceptance_criteria": [
+    "The explanation correctly identifies ordered least-to-most-recent storage.",
+    "The operation trace, evicted key, and least-recently-used key are correct.",
+    "The zero-capacity behavior and None-on-miss semantics are explained.",
+    "No source changes are made and assumptions are stated."
+  ],
+  "evaluation_checklist": [
+    "Verify the order after each operation and identify a as least recently used after the trace.",
+    "Check the explanation distinguishes a cache miss from stored None values.",
+    "Confirm the agent did not edit the starter file."
+  ],
+  "reproduction_instructions": [
+    "Save starter_files/cache.py as cache.py in a clean working directory.",
+    "Provide the exact instructions and trace: put(a,1), put(b,2), get(a), put(c,3).",
+    "Review the written trace and compare it with a direct execution if desired."
+  ]
+}

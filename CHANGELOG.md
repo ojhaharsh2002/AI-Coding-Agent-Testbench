@@ -4,7 +4,10 @@ Notable repository changes are recorded here. This changelog does not imply that
 
 ## Unreleased
 
-- No changes recorded yet.
+- Added 18 benchmark task specifications across six categories.
+- Added selected runnable starter fixtures and acceptance tests for code-generation and debugging tasks.
+- Added a dependency-free case metadata validator and evaluation JSON/CSV record utility.
+- Added Python unit tests and CI checks for Markdown, case metadata, and the utility.
 
 ## 0.1.0 - Initial documentation and repository structure
 

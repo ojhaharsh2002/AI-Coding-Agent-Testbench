@@ -1,0 +1,28 @@
+{
+  "id": "paginate-empty-boundary",
+  "title": "Handle empty and exact-boundary pagination",
+  "category": "edge-cases",
+  "difficulty": "intermediate",
+  "problem_statement": "Create page slicing behavior that is explicit at empty, exact-multiple, and invalid-parameter boundaries.",
+  "instructions": "Implement paginate(items, page, page_size) in pagination.py. Pages are one-based. Return a dictionary with items, page, page_size, and total_pages. page_size must be a positive integer; page must be a positive integer; booleans are invalid for either. Raise ValueError for invalid values. For empty input, total_pages is 0 and page 1 returns an empty list. A page beyond the final page also returns an empty list; do not clamp the page number.",
+  "starter_files": {
+    "pagination.py": "def paginate(items, page, page_size):\n    raise NotImplementedError\n"
+  },
+  "expected_behavior": "For 4 items and page_size=2, total_pages is 2. Empty input reports total_pages=0. Page 3 for a two-page result returns an empty items list and keeps page=3 in the response.",
+  "acceptance_criteria": [
+    "Page and page_size are validated as positive non-boolean integers.",
+    "The result contains exactly items, page, page_size, and total_pages.",
+    "Total pages use ceiling division and are zero for an empty collection.",
+    "Past-end pages and empty input return an empty items list without clamping the requested page."
+  ],
+  "evaluation_checklist": [
+    "Test empty input, one item, exact page-size multiple, and final partial page.",
+    "Test page 1, last page, one past last, zero, negative, fractional, and boolean values.",
+    "Check response keys and that the input collection was not mutated."
+  ],
+  "reproduction_instructions": [
+    "Save starter_files/pagination.py as pagination.py.",
+    "Provide the exact contract and test with deterministic in-memory lists.",
+    "Assert response fields, returned slices, page counts, and invalid-input exceptions."
+  ]
+}

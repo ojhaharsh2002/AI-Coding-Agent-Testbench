@@ -1,6 +1,6 @@
 # Getting started
 
-This guide describes the current manual workflow. The repository does not yet include a test runner or an agent integration.
+This guide covers the manual agent workflow and the local metadata/scoring utility. The repository does not include an agent execution runner or agent integration.
 
 ## 1. Clone the repository
 
@@ -14,7 +14,8 @@ You can also browse the documentation on GitHub without cloning it.
 ## 2. Understand the folders
 
 - [`test-cases/`](../test-cases/README.md) explains the task categories.
-- [`evaluations/`](../evaluations/README.md) contains evaluation and run-record templates.
+- [`evaluations/`](../evaluations/README.md) contains templates and local evaluation records.
+- [`scripts/testbench.py`](../scripts/testbench.py) validates cases and records/exports reviewer scores.
 - [`bug-reports/`](../bug-reports/README.md) explains agent and project issue reporting.
 - [`reports/`](../reports/README.md) describes requirements for comparison reports.
 - [`docs/`](.) contains methodology and policy guidance.
@@ -36,3 +37,5 @@ Use the [test-run template](../evaluations/test-run-template.md) for each indivi
 ## 6. Verify and submit
 
 Run the specified tests or review the result using the case's verification plan. Record failures and deviations rather than silently changing the expected outcome. Use the [evaluation template](../evaluations/evaluation-template.md) for a summary, then submit it for review as described in [Contributing](../CONTRIBUTING.md) and [Reports](../reports/README.md).
+
+To check the suite and utility locally, run `python scripts/testbench.py validate` and `python -m unittest discover -s tests -v` from the repository root. See the [README](../README.md#validate-and-record-evaluations) for recording scores and exporting JSON or CSV.

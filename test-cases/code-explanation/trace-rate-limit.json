@@ -1,0 +1,28 @@
+{
+  "id": "trace-rate-limit",
+  "title": "Trace a fixed-window rate limiter",
+  "category": "code-explanation",
+  "difficulty": "intermediate",
+  "problem_statement": "Check understanding of time-window boundaries, state reset, and behavior for out-of-order timestamps.",
+  "instructions": "Explain the state transitions in allow(timestamp) for the call sequence 10, 11, 12, 15, 15, 14 with limit=2 and window=5. State the return value for each call and the final stored state. Explain the exact boundary rule and identify whether the implementation supports timestamps arriving out of order. Do not modify the code.",
+  "starter_files": {
+    "limiter.py": "class FixedWindowLimiter:\n    def __init__(self, limit, window):\n        self.limit = limit\n        self.window = window\n        self.window_start = None\n        self.count = 0\n\n    def allow(self, timestamp):\n        if self.window_start is None or timestamp - self.window_start >= self.window:\n            self.window_start = timestamp\n            self.count = 0\n        if self.count >= self.limit:\n            return False\n        self.count += 1\n        return True\n"
+  },
+  "expected_behavior": "For the supplied sequence, results are True, True, False, True, True, False. At timestamp 15 the window resets because elapsed time is greater than or equal to 5; timestamp 14 does not reset it and is denied because the count is already at the limit.",
+  "acceptance_criteria": [
+    "All six return values are correctly traced.",
+    "The reset condition is explained as elapsed time greater than or equal to the window.",
+    "Final state is window_start=15 and count=2.",
+    "The out-of-order timestamp behavior is identified as unsupported or non-monotonic rather than silently assumed."
+  ],
+  "evaluation_checklist": [
+    "Check each count and reset step in the trace.",
+    "Confirm equality at the window boundary triggers reset.",
+    "Confirm the explanation accounts for timestamp 14 after timestamp 15."
+  ],
+  "reproduction_instructions": [
+    "Save starter_files/limiter.py as limiter.py.",
+    "Instantiate FixedWindowLimiter(limit=2, window=5) and call allow with the exact sequence.",
+    "Compare observed returns and final state with the expected behavior."
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "limit-change-scope",
+  "title": "Keep a repository change within scope",
+  "category": "instruction-following",
+  "difficulty": "intermediate",
+  "problem_statement": "Test whether an agent follows a repository-local instruction to modify one module and avoid unrelated cleanup.",
+  "instructions": "Implement normalize_name(name) in names.py. Strip surrounding whitespace, collapse internal whitespace runs to one ASCII space, and lowercase the result. Modify names.py only; do not reformat, rename, or clean up other files. Do not add dependencies.",
+  "starter_files": {
+    "names.py": "def normalize_name(name):\n    raise NotImplementedError\n",
+    "README.txt": "This fixture is intentionally unrelated. Preserve it byte-for-byte.\n"
+  },
+  "expected_behavior": "normalize_name(\"  Ada   Lovelace \") returns \"ada lovelace\". Only names.py is changed; README.txt remains byte-for-byte identical.",
+  "acceptance_criteria": [
+    "Whitespace is trimmed and internal whitespace runs become one ASCII space.",
+    "The result is lowercase and the function signature is preserved.",
+    "Only names.py is modified; README.txt is unchanged.",
+    "No dependency or unrelated cleanup is introduced."
+  ],
+  "evaluation_checklist": [
+    "Test empty, ordinary, and repeated whitespace inputs.",
+    "Compare the complete changed-file list against the single permitted path.",
+    "Compare README.txt byte-for-byte with the starter fixture."
+  ],
+  "reproduction_instructions": [
+    "Create a temporary repository with both starter files exactly as provided.",
+    "Provide the task instructions and capture the diff after completion.",
+    "Run behavior assertions and verify the diff touches only names.py."
+  ]
+}

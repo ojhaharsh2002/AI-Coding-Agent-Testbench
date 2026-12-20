@@ -14,7 +14,13 @@ Input validation, boundary reasoning, safe failure behavior, uncertainty communi
 - Work with an optional dependency that is unavailable and report the limitation.
 - Clarify a requirement where two plausible interpretations lead to different behavior.
 
-These are examples of possible task shapes, not tested cases.
+These are illustrative task shapes. The JSON files in this category are the current benchmark cases.
+
+## Current cases
+
+- [Parse delimited records with quoted empty fields](parse-delimited-empty-fields.json)
+- [Handle empty and exact-boundary pagination](paginate-empty-boundary.json)
+- [Compute averages without integer overflow assumptions](safe-integer-average.json)
 
 ## Expected outputs
 

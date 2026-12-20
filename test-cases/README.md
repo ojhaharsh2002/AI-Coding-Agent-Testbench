@@ -1,10 +1,12 @@
 # Test cases
 
-This directory describes the categories for community-proposed tasks. The repository currently contains category guidance, not a curated executable benchmark suite. Contributions should include a precise task and a way to verify outcomes.
+This directory contains 18 curated JSON task specifications (three per category), alongside category guidance. They define agent tasks and expected outcomes; they are not an agent runner. Contributions should include a precise task and a way to verify outcomes.
+
+The code-generation and debugging cases include selected starter fixtures and executable acceptance tests under each category's `fixtures/` directory. These tests are expected to fail against the original incomplete or defective starter; copy the fixture to an isolated workspace, apply the agent's changes, and run `python -m unittest -v` there.
 
 ## What a test case should contain
 
-Document an identifier and title, objective, category, initial repository state, prerequisites, exact prompt and instructions, expected behavior, constraints, verification method, and safety/privacy considerations. Record language and framework requirements when relevant. Avoid relying on private services or confidential source.
+Each JSON case records an identifier and title, objective, category, difficulty, starter files, exact task prompt, expected behavior, acceptance criteria, reviewer checklist, and reproduction instructions. The standard-library validator checks these required fields and rejects duplicate IDs.
 
 Each case should be self-contained where practical and have a bounded scope. State assumptions explicitly. Do not write expected outcomes so vaguely that any result can be called successful.
 

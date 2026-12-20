@@ -1,0 +1,28 @@
+{
+  "id": "repair-retry-policy",
+  "title": "Repair bounded retry behavior",
+  "category": "debugging",
+  "difficulty": "intermediate",
+  "problem_statement": "Correct a retry helper that retries successful operations, makes the wrong number of attempts, and hides the final error.",
+  "instructions": "Fix call_with_retries in retry.py. max_retries means retries after the first attempt, so max_retries=2 permits at most three calls. Return the first successful result. Retry only TimeoutError; propagate every other exception immediately. If every attempt times out, raise the final TimeoutError. Reject max_retries values that are not non-negative integers (booleans are invalid) with ValueError. Preserve the function signature and briefly explain the defects.",
+  "starter_files": {
+    "retry.py": "def call_with_retries(operation, max_retries):\n    attempts = 0\n    while attempts <= max_retries:\n        attempts += 1\n        try:\n            operation()\n        except Exception:\n            continue\n        return None\n    raise RuntimeError(\"operation failed\")\n"
+  },
+  "expected_behavior": "A successful first call runs once and its result is returned. With two timeouts followed by success and max_retries=2, the operation runs three times. Exhaustion raises the last TimeoutError; non-timeout exceptions are not retried.",
+  "acceptance_criteria": [
+    "The first call plus max_retries defines the maximum attempt count.",
+    "Only TimeoutError is retried and a successful return value is preserved.",
+    "The final TimeoutError is raised when attempts are exhausted.",
+    "Negative, non-integer, and boolean retry counts are rejected."
+  ],
+  "evaluation_checklist": [
+    "Test first-attempt success, success after a timeout, and all-attempt timeout.",
+    "Test immediate propagation of a different exception.",
+    "Test negative, fractional, boolean, and zero retry counts."
+  ],
+  "reproduction_instructions": [
+    "Copy fixtures/repair-retry-policy to a disposable working directory.",
+    "Supply the instructions and deterministic callables that count calls and raise selected exceptions.",
+    "Run python -m unittest -v in the fixture directory after applying the fix."
+  ]
+}

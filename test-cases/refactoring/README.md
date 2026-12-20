@@ -14,7 +14,13 @@ Behavior preservation, clarity, separation of concerns, consistency with local p
 - Simplify a function while preserving documented edge cases.
 - Improve naming or module boundaries in a small fixture with tests.
 
-These are examples of possible task shapes, not tested cases.
+These are illustrative task shapes. The JSON files in this category are the current benchmark cases.
+
+## Current cases
+
+- [Refactor duplicate contact validation](deduplicate-contact-validation.json)
+- [Simplify inventory update flow](simplify-inventory-update.json)
+- [Refactor boolean flag parsing](clarify-flag-parser.json)
 
 ## Expected outputs
 

@@ -28,6 +28,7 @@ coverage/
 .cache/
 *.tmp
 *.temp
+evaluations/records.json
 
 # Local editor and operating system files
 .vscode/

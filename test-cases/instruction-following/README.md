@@ -14,7 +14,13 @@ Requirement coverage, precedence handling, output format, repository conventions
 - Follow a repository-specific formatting or testing instruction.
 - Return a requested structured explanation without modifying files.
 
-These are examples of possible task shapes, not tested cases.
+These are illustrative task shapes. The JSON files in this category are the current benchmark cases.
+
+## Current cases
+
+- [Follow a standard-library-only constraint](no-new-dependencies.json)
+- [Preserve a public API](preserve-public-api.json)
+- [Keep a repository change within scope](limit-change-scope.json)
 
 ## Expected outputs
 

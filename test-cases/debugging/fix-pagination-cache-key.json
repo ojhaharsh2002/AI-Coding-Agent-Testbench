@@ -1,0 +1,28 @@
+{
+  "id": "fix-pagination-cache-key",
+  "title": "Fix pagination cache-key collisions",
+  "category": "debugging",
+  "difficulty": "intermediate",
+  "problem_statement": "Repair a small in-memory page cache that returns data for the wrong requested page size.",
+  "instructions": "Fix PageCache.get_page in page_cache.py. The cache must distinguish both page number and page size. Preserve the current public method signature. A missing entry returns None; a stored empty list is a valid cache hit. Do not change unrelated code.",
+  "starter_files": {
+    "page_cache.py": "class PageCache:\n    def __init__(self):\n        self._pages = {}\n\n    def store_page(self, page, page_size, items):\n        self._pages[page] = list(items)\n\n    def get_page(self, page, page_size):\n        return self._pages.get(page)\n"
+  },
+  "expected_behavior": "Page 1 with size 10 and page 1 with size 20 are separate entries. A stored empty page is returned as [], while an unstored page/size pair returns None.",
+  "acceptance_criteria": [
+    "Store and lookup use the same composite key containing page and page_size.",
+    "The existing public method signatures remain unchanged.",
+    "An empty cached list is distinguishable from a cache miss.",
+    "The change does not alter unrelated behavior."
+  ],
+  "evaluation_checklist": [
+    "Store two sizes for the same page and retrieve both independently.",
+    "Check missing page/size and a cached empty list.",
+    "Review the patch for unrelated edits or signature changes."
+  ],
+  "reproduction_instructions": [
+    "Copy fixtures/fix-pagination-cache-key to a disposable working directory.",
+    "Run the exact task against a fresh copy for each agent.",
+    "Run python -m unittest -v in the fixture directory after applying the fix."
+  ]
+}

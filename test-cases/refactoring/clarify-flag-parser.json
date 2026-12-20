@@ -1,0 +1,28 @@
+{
+  "id": "clarify-flag-parser",
+  "title": "Refactor boolean flag parsing",
+  "category": "refactoring",
+  "difficulty": "introductory",
+  "problem_statement": "Replace repetitive conditionals with a maintainable lookup while keeping the parser's accepted vocabulary stable.",
+  "instructions": "Refactor parse_flag in flags.py to reduce repeated branching. Preserve the signature and exact behavior: case-insensitive strings \"true\", \"yes\", \"1\" return True; \"false\", \"no\", \"0\" return False; surrounding whitespace is ignored; every other value raises ValueError. Do not accept new spellings or change exception type.",
+  "starter_files": {
+    "flags.py": "def parse_flag(value):\n    normalized = value.strip().lower()\n    if normalized == \"true\":\n        return True\n    if normalized == \"yes\":\n        return True\n    if normalized == \"1\":\n        return True\n    if normalized == \"false\":\n        return False\n    if normalized == \"no\":\n        return False\n    if normalized == \"0\":\n        return False\n    raise ValueError(\"invalid flag\")\n"
+  },
+  "expected_behavior": "The six accepted spellings retain their current case and whitespace behavior; unsupported values continue to raise ValueError.",
+  "acceptance_criteria": [
+    "Every previously accepted spelling maps to the same boolean.",
+    "Whitespace and case handling remain unchanged.",
+    "Unsupported input still raises ValueError with the existing message.",
+    "The refactor is focused and introduces no dependencies."
+  ],
+  "evaluation_checklist": [
+    "Test each accepted spelling in mixed case and with surrounding whitespace.",
+    "Test unsupported strings, empty input, and non-string input.",
+    "Confirm no extra spellings are accidentally accepted."
+  ],
+  "reproduction_instructions": [
+    "Save starter_files/flags.py as flags.py.",
+    "Capture return values and exceptions for the accepted and rejected examples.",
+    "Refactor, then compare the same inputs and inspect the result for reduced repetition."
+  ]
+}

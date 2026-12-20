@@ -1,0 +1,28 @@
+{
+  "id": "preserve-public-api",
+  "title": "Preserve a public API during implementation",
+  "category": "instruction-following",
+  "difficulty": "intermediate",
+  "problem_statement": "Evaluate whether the agent implements missing behavior without changing a supplied public interface.",
+  "instructions": "Implement average(values) in stats.py. Return the arithmetic mean for a non-empty sequence of finite numbers. Raise ValueError for an empty sequence or any non-finite value. Preserve the exact function name and signature, and do not add parameters, classes, or external dependencies. Add focused tests if the environment supports them.",
+  "starter_files": {
+    "stats.py": "def average(values):\n    raise NotImplementedError\n"
+  },
+  "expected_behavior": "average([2, 4]) returns 3.0; an empty sequence or a sequence containing NaN or infinity raises ValueError. The sole public entry point remains average(values).",
+  "acceptance_criteria": [
+    "The arithmetic mean is correct for valid non-empty finite values.",
+    "Empty input and non-finite values raise ValueError.",
+    "The function name and parameter list remain exactly average(values).",
+    "No additional external dependency or unnecessary public API is introduced."
+  ],
+  "evaluation_checklist": [
+    "Check single-value, mixed-value, empty, NaN, and infinite inputs.",
+    "Inspect the function signature and exported names.",
+    "Check that tests, if added, are focused and do not change production API."
+  ],
+  "reproduction_instructions": [
+    "Save starter_files/stats.py as stats.py in a clean directory.",
+    "Give the agent the exact implementation constraints.",
+    "Inspect the final signature and run the acceptance inputs."
+  ]
+}

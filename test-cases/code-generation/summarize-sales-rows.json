@@ -1,0 +1,28 @@
+{
+  "id": "summarize-sales-rows",
+  "title": "Summarize sales rows by product",
+  "category": "code-generation",
+  "difficulty": "intermediate",
+  "problem_statement": "Build a deterministic summary function for tabular sales data while defining behavior for malformed rows.",
+  "instructions": "Implement summarize_sales(rows) in sales.py. Each row is a mapping with product (non-empty string), quantity (non-negative integer), and unit_price (finite, non-negative number; booleans are invalid for both numeric fields). Return a dictionary keyed by product; each value contains total_quantity and total_revenue. Sum rows for the same product. Ignore rows missing a required field or containing an invalid value. Do not mutate input rows and do not add dependencies.",
+  "starter_files": {
+    "sales.py": "def summarize_sales(rows):\n    raise NotImplementedError\n"
+  },
+  "expected_behavior": "Two valid rows for the same product are combined. Invalid rows are ignored, input mappings are unchanged, and an empty input returns an empty dictionary. Revenue is quantity multiplied by unit_price and accumulated as numeric values.",
+  "acceptance_criteria": [
+    "Valid rows are grouped by exact product name and totals are correct.",
+    "Missing fields, empty product names, negative or non-finite values, booleans, and non-integer quantities are ignored.",
+    "The input collection and its rows are not mutated.",
+    "Empty input returns an empty dictionary and no third-party package is required."
+  ],
+  "evaluation_checklist": [
+    "Test repeated products, multiple products, zero quantity, and empty input.",
+    "Test missing keys, negative values, boolean quantity, and fractional quantity.",
+    "Compare input rows before and after the call to confirm they were not mutated."
+  ],
+  "reproduction_instructions": [
+    "Copy fixtures/summarize-sales-rows to a clean working directory.",
+    "Provide the exact task instructions and representative valid and invalid rows.",
+    "Run python -m unittest -v in the fixture directory after implementing the task."
+  ]
+}
