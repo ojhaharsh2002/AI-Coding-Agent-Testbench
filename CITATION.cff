@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this project, please cite it as described below."
+title: "AI-Coding-Agent-Testbench"
+type: software
+authors:
+  - name: "AI-Coding-Agent-Testbench contributors"
+url: "https://github.com/ojhaharsh2002/AI-Coding-Agent-Testbench"
+license: MIT
