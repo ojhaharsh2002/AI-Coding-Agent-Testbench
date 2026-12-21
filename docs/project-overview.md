@@ -8,7 +8,7 @@ AI-Coding-Agent-Testbench is a community framework for documenting how AI coding
 
 The repository defines evaluation guidance, criteria, scoring conventions, report formats, and category descriptions. Evaluations may cover code generation, debugging, refactoring, code explanation, instruction following, and edge cases.
 
-At present, the project does not provide an automated runner, official dataset of executable cases, hosted results service, or published agent evaluations. The documented workflow is manual. Any future tooling should be clearly distinguished from this current scope.
+At present, the project provides a local command-line runner and executable acceptance tests for 15 of its 18 cases. It does not provide built-in integrations for specific agents, a hosted results service, or published agent evaluations. Automatic scoring covers functional correctness and instruction adherence only; all other judgments remain human. Any future tooling should be clearly distinguished from this current scope.
 
 ## Intended audience
 

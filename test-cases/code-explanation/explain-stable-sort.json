@@ -24,5 +24,15 @@
     "Save starter_files/sorting.py as sorting.py.",
     "Use rows with different priorities, duplicate priorities, and a row without priority.",
     "Ask for an explanation only, then compare it with executing the function."
-  ]
+  ],
+  "protected_files": [
+    "sorting.py"
+  ],
+  "automated_checks": {
+    "output_patterns": [
+      "(?s)Ari.{0,40}Bea.{0,40}Cal",
+      "(?i)stable",
+      "KeyError"
+    ]
+  }
 }

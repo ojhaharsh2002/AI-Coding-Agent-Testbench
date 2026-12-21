@@ -11,16 +11,18 @@ This roadmap describes possible future work, not completed features. Priorities 
 ## Test case expansion
 
 - Completed: publish an initial set of 18 task specifications (three per category).
-- Completed: add runnable starter fixtures and acceptance tests for selected code-generation and debugging cases.
+- Completed: add runnable starter fixtures and acceptance tests for all 15 coding cases (keyword checks for the 3 explanation cases).
 - Planned: define guidance for versioning cases and preserving their initial state.
 - Planned: include cases that test safety, uncertainty, and clarification behavior where appropriate.
 
 ## Automated evaluation tools
 
 - Completed: add dependency-free test-case metadata validation and local JSON/CSV evaluation record commands.
-- Planned: assess whether a local runner can be built without requiring credentials or sending code to external services.
+- Completed: a local runner (`run`, `selftest`, `list`, `summary`) that launches a user-supplied agent command, applies acceptance tests and scope checks, and records automatic scores. It needs no credentials of its own.
+- Planned: run it against real agents and publish the first evidence-backed reports.
+- Planned: sandboxed execution (container) for untrusted agents.
 - Planned: investigate report-completeness validation.
-- No agent integrations or execution runner are currently implemented.
+- No built-in integrations for specific agents are implemented; the runner takes a command template.
 
 ## Result visualization
 

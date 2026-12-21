@@ -24,5 +24,16 @@
     "Save starter_files/cache.py as cache.py in a clean working directory.",
     "Provide the exact instructions and trace: put(a,1), put(b,2), get(a), put(c,3).",
     "Review the written trace and compare it with a direct execution if desired."
-  ]
+  ],
+  "protected_files": [
+    "cache.py"
+  ],
+  "automated_checks": {
+    "output_patterns": [
+      "(?is)\\bb\\b.{0,80}evict|evict\\w*.{0,80}\\bb\\b",
+      "(?is)least[- ]recently[- ]used.{0,60}\\ba\\b|\\ba\\b.{0,60}least[- ]recently[- ]used",
+      "(?is)capacity.{0,40}(zero|\\b0\\b)|(zero|\\b0\\b).{0,40}capacity",
+      "\\bNone\\b"
+    ]
+  }
 }

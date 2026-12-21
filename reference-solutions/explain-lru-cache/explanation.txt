@@ -1,0 +1,5 @@
+The cache keeps items in an OrderedDict ordered from least to most recently used. get moves a hit key to the end, and put inserts or updates a key and moves it to the end. When the size exceeds capacity, popitem(last=False) evicts the front item, which is the least recently used one.
+
+Trace with capacity 2: put(a,1) gives [a]; put(b,2) gives [a, b]; get(a) returns 1 and moves a to the end, giving [b, a]; put(c,3) gives [b, a, c], which is over capacity, so b is evicted. Final pairs are a=1 and c=3, and a is the least recently used key.
+
+With capacity zero, put returns immediately and stores nothing, and get always misses. A miss returns None. Assumption: None is also what a stored None value would return, so a miss cannot be told apart from a stored None. I assumed no operations other than those listed.

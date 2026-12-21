@@ -1,6 +1,6 @@
 # Getting started
 
-This guide covers the manual agent workflow and the local metadata/scoring utility. The repository does not include an agent execution runner or agent integration.
+This guide covers the manual agent workflow, the local runner and the metadata/scoring utility. The runner executes any command you give it; the repository ships no integrations for specific agents.
 
 ## 1. Clone the repository
 
@@ -29,6 +29,10 @@ Choose a case relevant to the question you want to study. If no suitable case ex
 Review the case's prerequisites and privacy implications. Use a disposable working copy when possible. Record the repository revision, environment, agent and model versions, configuration, and exact prompt. Follow the [testing methodology](testing-methodology.md) and [privacy guidance](privacy-and-data-handling.md).
 
 Do not use source code or data that you do not have permission to share with the agent or publish in a report. Never include API credentials in prompts or records.
+
+### Optional: automate the run
+
+`python scripts/testbench.py selftest` confirms the harness works. `python scripts/testbench.py run --case <id> --agent-cmd "<your agent command>" --agent "<name and version>" --model "<model>"` runs the case in a temporary workspace, scores it and records the result. See the [README](../README.md#running-an-agent-automatically) for placeholders and scoring rules. Review the saved diff and output under `evaluations/runs/` before trusting a score.
 
 ## 5. Record observations
 

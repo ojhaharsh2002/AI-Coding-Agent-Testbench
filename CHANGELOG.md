@@ -4,6 +4,11 @@ Notable repository changes are recorded here. This changelog does not imply that
 
 ## Unreleased
 
+- Added `run`, `list`, `summary` and `selftest` commands, a runner that executes a user-supplied agent command in a temporary workspace and scores it automatically, and a reference stand-in agent.
+- Added acceptance tests for the nine remaining coding cases and keyword checks for the three explanation cases.
+- Added checked-in reference solutions that verify every automated case passes and every starter fails.
+- Added optional `protected_files` and `automated_checks` case fields with validation.
+
 - Added 18 benchmark task specifications across six categories.
 - Added selected runnable starter fixtures and acceptance tests for code-generation and debugging tasks.
 - Added a dependency-free case metadata validator and evaluation JSON/CSV record utility.

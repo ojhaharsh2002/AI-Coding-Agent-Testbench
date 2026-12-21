@@ -1,0 +1,3 @@
+The first sort orders the rows by name: Ari, Bea, Cal. The second sort orders by priority. Python's sort is stable, so rows with equal priority keep their relative order from the first sort. Ari has priority 1, so it goes first. Bea and Cal both have priority 2 and stay in name order. The exact final order is Ari, Bea, Cal.
+
+If a row has no priority key, evaluating row["priority"] raises KeyError. The first sort has already reordered the list in place by then.

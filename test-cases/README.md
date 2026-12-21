@@ -1,8 +1,10 @@
 # Test cases
 
-This directory contains 18 curated JSON task specifications (three per category), alongside category guidance. They define agent tasks and expected outcomes; they are not an agent runner. Contributions should include a precise task and a way to verify outcomes.
+This directory contains 18 curated JSON task specifications (three per category), alongside category guidance. They define agent tasks and expected outcomes; the runner in `scripts/` executes them. Contributions should include a precise task and a way to verify outcomes.
 
-The code-generation and debugging cases include selected starter fixtures and executable acceptance tests under each category's `fixtures/` directory. These tests are expected to fail against the original incomplete or defective starter; copy the fixture to an isolated workspace, apply the agent's changes, and run `python -m unittest -v` there.
+Fifteen cases (every case except the three code-explanation ones) include starter fixtures and executable acceptance tests under each category's `fixtures/<case-id>/` directory. These tests are expected to fail against the original starter (the refactoring tests check behavior is preserved and that the code was actually restructured); copy the fixture to an isolated workspace, apply the agent's changes, and run `python -m unittest -v` there, or let `python scripts/testbench.py run` do it.
+
+Case JSON files may carry two optional fields beyond the required ones: `protected_files` (starter files that must remain byte-identical) and `automated_checks.output_patterns` (regular expressions the agent's stdout must match, used for explanation cases). A fixture's non-test files must match the case's `starter_files`; a unit test enforces this.
 
 ## What a test case should contain
 
