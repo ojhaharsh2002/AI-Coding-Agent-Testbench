@@ -2,7 +2,7 @@
 
 Notable repository changes are recorded here. This changelog does not imply that planned evaluation tools or benchmark features have been implemented.
 
-## Unreleased
+## 0.2.0 - 2026-12-21
 
 - Added `run`, `list`, `summary` and `selftest` commands, a runner that executes a user-supplied agent command in a temporary workspace and scores it automatically, and a reference stand-in agent.
 - Added acceptance tests for the nine remaining coding cases and keyword checks for the three explanation cases.
