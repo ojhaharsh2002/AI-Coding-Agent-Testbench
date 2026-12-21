@@ -10,7 +10,8 @@ import re
 import sys
 from datetime import date
 from pathlib import Path
-from typing import Any, TextIO
+from pathlib import PurePosixPath, PureWindowsPath
+from typing import Any, Callable, TextIO
 
 
 CATEGORIES = {
@@ -52,12 +53,41 @@ def _nonempty_string(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
+def _valid_starter_path(value: Any) -> bool:
+    if not _nonempty_string(value) or "\\" in value or "\0" in value or ":" in value:
+        return False
+    path = PurePosixPath(value)
+    windows_path = PureWindowsPath(value)
+    return (
+        not path.is_absolute()
+        and not windows_path.is_absolute()
+        and not windows_path.drive
+        and all(
+            part not in {"", ".", ".."} for part in value.split("/")
+        )
+    )
+
+
+def _case_files(root: Path) -> list[Path]:
+    """Find JSON case definitions directly within category directories."""
+    return sorted(
+        path
+        for category_directory in root.iterdir()
+        if category_directory.is_dir() and not category_directory.is_symlink()
+        for path in category_directory.glob("*.json")
+        if path.is_file() and not path.is_symlink()
+    )
+
+
 def validate_cases(root: Path) -> list[str]:
     """Return all metadata errors found in JSON benchmark cases under root."""
     if not root.is_dir():
         return [f"{root}: test-case directory does not exist"]
 
-    files = sorted(root.rglob("*.json"))
+    try:
+        files = _case_files(root)
+    except OSError as error:
+        return [f"{root}: cannot discover test cases: {error}"]
     if not files:
         return [f"{root}: no JSON benchmark cases found"]
 
@@ -129,12 +159,12 @@ def validate_cases(root: Path) -> list[str]:
             )
 
         starter_files = data.get("starter_files")
-        if not isinstance(starter_files, dict) or any(
-            not _nonempty_string(name) or not isinstance(content, str)
+        if not isinstance(starter_files, dict) or not starter_files or any(
+            not _valid_starter_path(name) or not isinstance(content, str)
             for name, content in starter_files.items()
         ):
             errors.append(
-                f"{relative}: 'starter_files' must map non-empty paths to text"
+                f"{relative}: 'starter_files' must map safe relative paths to text"
             )
 
         for field in (
@@ -157,12 +187,14 @@ def load_case_ids(root: Path) -> set[str]:
     """Return case IDs after validating the case directory."""
     errors = validate_cases(root)
     if errors:
-        raise ValueError("cannot record an evaluation because benchmark cases are "
-                         "invalid:\n" + "\n".join(errors))
-    case_ids = set()
-    for path in root.rglob("*.json"):
-        case_ids.add(json.loads(path.read_text(encoding="utf-8"))["id"])
-    return case_ids
+        raise ValueError(
+            "cannot record an evaluation because benchmark cases are invalid:\n"
+            + "\n".join(errors)
+        )
+    return {
+        json.loads(path.read_text(encoding="utf-8"))["id"]
+        for path in _case_files(root)
+    }
 
 
 def parse_score(value: str) -> int | str:
@@ -172,7 +204,9 @@ def parse_score(value: str) -> int | str:
     try:
         score = int(value)
     except ValueError as error:
-        raise ValueError(f"score '{value}' must be an integer from 0 to 5 or N/A") from error
+        raise ValueError(
+            f"score '{value}' must be an integer from 0 to 5 or N/A"
+        ) from error
     if not 0 <= score <= 5:
         raise ValueError(f"score '{value}' is outside the 0–5 range")
     return score
@@ -219,6 +253,8 @@ def record_evaluation(
         raise ValueError("agent must not be empty")
     if not isinstance(model, str) or not isinstance(notes, str):
         raise ValueError("model and notes must be text")
+    if not isinstance(scores, dict):
+        raise ValueError("scores must be an object")
     for criterion, score in scores.items():
         if criterion not in SCORE_CRITERIA:
             raise ValueError(f"unknown score criterion '{criterion}'")
@@ -237,7 +273,86 @@ def record_evaluation(
     }
 
 
+def validate_evaluation_records(records: Any) -> list[str]:
+    """Return structural and value errors in persisted evaluation records."""
+    if not isinstance(records, list):
+        return ["expected a JSON array of evaluation records"]
+
+    errors: list[str] = []
+    seen_ids: set[str] = set()
+    required_fields = {
+        "evaluation_id",
+        "date",
+        "case_id",
+        "agent",
+        "model",
+        "scores",
+        "notes",
+    }
+    for index, record in enumerate(records):
+        label = f"record {index + 1}"
+        if not isinstance(record, dict):
+            errors.append(f"{label}: expected a JSON object")
+            continue
+
+        missing = sorted(required_fields - record.keys())
+        if missing:
+            errors.append(f"{label}: missing required fields: {', '.join(missing)}")
+            continue
+
+        evaluation_id = record["evaluation_id"]
+        if not _nonempty_string(evaluation_id) or evaluation_id != evaluation_id.strip():
+            errors.append(
+                f"{label}: 'evaluation_id' must be a non-empty trimmed string"
+            )
+        elif evaluation_id in seen_ids:
+            errors.append(f"{label}: duplicate evaluation ID '{evaluation_id}'")
+        else:
+            seen_ids.add(evaluation_id)
+
+        for field in ("case_id", "agent"):
+            if not _nonempty_string(record[field]):
+                errors.append(f"{label}: '{field}' must be a non-empty string")
+
+        if not _nonempty_string(record["model"]):
+            errors.append(f"{label}: 'model' must be a non-empty string")
+        if not isinstance(record["notes"], str):
+            errors.append(f"{label}: 'notes' must be text")
+
+        evaluated_on = record["date"]
+        if not isinstance(evaluated_on, str) or not re.fullmatch(
+            r"\d{4}-\d{2}-\d{2}", evaluated_on
+        ):
+            errors.append(f"{label}: 'date' must use YYYY-MM-DD format")
+        else:
+            try:
+                date.fromisoformat(evaluated_on)
+            except ValueError:
+                errors.append(f"{label}: 'date' must use YYYY-MM-DD format")
+
+        scores = record["scores"]
+        if not isinstance(scores, dict):
+            errors.append(f"{label}: 'scores' must be an object")
+            continue
+        for criterion, score in scores.items():
+            if criterion not in SCORE_CRITERIA:
+                errors.append(f"{label}: unknown score criterion '{criterion}'")
+            elif score != "N/A" and (
+                not isinstance(score, int)
+                or isinstance(score, bool)
+                or not 0 <= score <= 5
+            ):
+                errors.append(
+                    f"{label}: score for '{criterion}' must be 0–5 or N/A"
+                )
+
+    return errors
+
+
 def export_records(records: list[dict[str, Any]], output_format: str, stream: TextIO) -> None:
+    errors = validate_evaluation_records(records)
+    if errors:
+        raise ValueError("invalid evaluation records:\n" + "\n".join(errors))
     if output_format == "json":
         json.dump(records, stream, indent=2, ensure_ascii=False)
         stream.write("\n")
@@ -264,7 +379,7 @@ def export_records(records: list[dict[str, Any]], output_format: str, stream: Te
         writer.writerow(row)
 
 
-def _write_output(path: str, write: Any) -> None:
+def _write_output(path: str, write: Callable[[TextIO], None]) -> None:
     if path == "-":
         write(sys.stdout)
         return
@@ -330,19 +445,25 @@ def main(argv: list[str] | None = None) -> int:
             if errors:
                 print("\n".join(f"ERROR: {error}" for error in errors), file=sys.stderr)
                 return 1
-            print(f"Validated {len(list(args.root.rglob('*.json')))} benchmark cases.")
+            print(f"Validated {len(_case_files(args.root))} benchmark cases.")
             return 0
 
         if args.command == "record":
             if args.output == "-":
-                raise ValueError("record output must be a file path; '-' is only supported by export")
+                raise ValueError(
+                    "record output must be a file path; '-' is only supported by export"
+                )
             case_ids = load_case_ids(args.cases)
             if args.case_id not in case_ids:
                 raise ValueError(f"unknown benchmark case ID '{args.case_id}'")
             output = Path(args.output)
             records = json.loads(output.read_text(encoding="utf-8")) if output.exists() else []
-            if not isinstance(records, list) or any(not isinstance(item, dict) for item in records):
-                raise ValueError(f"{output}: expected a JSON array of evaluation records")
+            existing_errors = validate_evaluation_records(records)
+            if existing_errors:
+                raise ValueError(
+                    f"{output}: invalid evaluation records:\n"
+                    + "\n".join(existing_errors)
+                )
             record = record_evaluation(
                 evaluation_id=args.evaluation_id,
                 case_id=args.case_id,
@@ -366,8 +487,12 @@ def main(argv: list[str] | None = None) -> int:
 
         with Path(args.input).open(encoding="utf-8") as stream:
             records = json.load(stream)
-        if not isinstance(records, list) or any(not isinstance(item, dict) for item in records):
-            raise ValueError(f"{args.input}: expected a JSON array of evaluation records")
+        record_errors = validate_evaluation_records(records)
+        if record_errors:
+            raise ValueError(
+                f"{args.input}: invalid evaluation records:\n"
+                + "\n".join(record_errors)
+            )
         _write_output(
             args.output,
             lambda stream: export_records(records, args.format, stream),

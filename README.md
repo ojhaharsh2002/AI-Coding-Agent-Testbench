@@ -1,6 +1,6 @@
 # AI-Coding-Agent-Testbench
 
-An open-source community testbench for evaluating AI coding agents through reproducible real-world tasks, structured testing, debugging scenarios, and transparent performance reports.
+An open-source community testbench for evaluating AI coding agents through reproducible task-focused software work, structured testing, debugging scenarios, and transparent performance reports.
 
 This project helps developers understand how coding agents behave on specific tasks. It does not claim that one tool is universally better than another. Results are useful only in the context of their task, setup, date, and evidence.
 

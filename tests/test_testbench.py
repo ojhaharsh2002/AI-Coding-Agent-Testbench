@@ -11,6 +11,7 @@ from scripts.testbench import (
     export_records,
     parse_score_arguments,
     record_evaluation,
+    validate_evaluation_records,
     validate_cases,
 )
 
@@ -31,6 +32,20 @@ def valid_case(case_id="sample-case"):
     }
 
 
+def valid_record(**overrides):
+    record = {
+        "evaluation_id": "eval-1",
+        "date": "2026-01-15",
+        "case_id": "sample-case",
+        "agent": "Example agent",
+        "model": "model-x",
+        "scores": {},
+        "notes": "",
+    }
+    record.update(overrides)
+    return record
+
+
 class ValidateCasesTests(unittest.TestCase):
     def setUp(self):
         self.temporary_directory = tempfile.TemporaryDirectory()
@@ -45,6 +60,13 @@ class ValidateCasesTests(unittest.TestCase):
         (self.category / filename).write_text(json.dumps(data), encoding="utf-8")
 
     def test_valid_case_passes(self):
+        self.write_case("sample.json", valid_case())
+        self.assertEqual(validate_cases(self.root), [])
+
+    def test_discovers_cases_only_at_category_root(self):
+        nested_fixture = self.category / "fixtures" / "sample"
+        nested_fixture.mkdir(parents=True)
+        (nested_fixture / "metadata.json").write_text("{}", encoding="utf-8")
         self.write_case("sample.json", valid_case())
         self.assertEqual(validate_cases(self.root), [])
 
@@ -76,6 +98,49 @@ class ValidateCasesTests(unittest.TestCase):
         errors = validate_cases(self.root)
         self.assertTrue(any("'category' must be one of" in item for item in errors))
         self.assertTrue(any("'difficulty' must be one of" in item for item in errors))
+
+    def test_empty_or_unsafe_starter_paths_are_rejected(self):
+        for starter_files in (
+            {},
+            {"../outside.py": "pass"},
+            {"/absolute.py": "pass"},
+            {"C:/outside.py": "pass"},
+            {"file.py\0suffix": "pass"},
+        ):
+            with self.subTest(starter_files=starter_files):
+                case = valid_case()
+                case["starter_files"] = starter_files
+                self.write_case("unsafe.json", case)
+                self.assertTrue(
+                    any("'starter_files' must map safe relative paths" in error
+                        for error in validate_cases(self.root))
+                )
+                (self.category / "unsafe.json").unlink()
+
+
+class FixtureIntegrityTests(unittest.TestCase):
+    def test_executable_fixtures_match_their_case_starters(self):
+        repository = Path(__file__).resolve().parents[1]
+        fixtures = repository / "test-cases"
+        fixture_count = 0
+        for category in ("code-generation", "debugging"):
+            category_directory = fixtures / category
+            for fixture in (category_directory / "fixtures").iterdir():
+                if not fixture.is_dir():
+                    continue
+                case_path = category_directory / f"{fixture.name}.json"
+                case = json.loads(case_path.read_text(encoding="utf-8"))
+                expected_files = case["starter_files"]
+                actual_files = {
+                    path.relative_to(fixture).as_posix(): path.read_text(encoding="utf-8")
+                    for path in fixture.rglob("*.py")
+                    if not path.name.startswith("test_")
+                }
+                with self.subTest(case=case["id"]):
+                    self.assertEqual(actual_files, expected_files)
+                    self.assertTrue(list(fixture.glob("test_*.py")))
+                fixture_count += 1
+        self.assertGreater(fixture_count, 0)
 
 
 class EvaluationTests(unittest.TestCase):
@@ -135,7 +200,7 @@ class EvaluationTests(unittest.TestCase):
     def test_csv_export_includes_all_score_columns_and_keeps_missing_blank(self):
         stream = StringIO()
         export_records(
-            [{"evaluation_id": "eval-1", "scores": {"efficiency": "N/A"}}],
+            [valid_record(scores={"efficiency": "N/A"})],
             "csv",
             stream,
         )
@@ -146,9 +211,23 @@ class EvaluationTests(unittest.TestCase):
 
     def test_json_export_is_valid_json(self):
         stream = StringIO()
-        records = [{"evaluation_id": "eval-1", "scores": {}}]
+        records = [valid_record()]
         export_records(records, "json", stream)
         self.assertEqual(json.loads(stream.getvalue()), records)
+
+    def test_malformed_persisted_records_are_rejected(self):
+        errors = validate_evaluation_records(
+            [
+                valid_record(date="2026-02-30", scores={"unknown": 3}),
+                valid_record(scores={"functional_correctness": True}),
+            ]
+        )
+        self.assertTrue(any("duplicate evaluation ID" in error for error in errors))
+        self.assertTrue(any("date" in error for error in errors))
+        self.assertTrue(any("unknown score criterion" in error for error in errors))
+        self.assertTrue(any("must be 0–5 or N/A" in error for error in errors))
+        with self.assertRaisesRegex(ValueError, "invalid evaluation records"):
+            export_records([valid_record(scores=None)], "csv", StringIO())
 
 
 class CommandLineTests(unittest.TestCase):
@@ -222,6 +301,63 @@ class CommandLineTests(unittest.TestCase):
             )
         self.assertEqual(result.returncode, 1)
         self.assertIn("missing required fields", result.stderr)
+
+    def test_export_command_reports_malformed_records_without_traceback(self):
+        repository = Path(__file__).resolve().parents[1]
+        script = repository / "scripts" / "testbench.py"
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            input_path = Path(temporary_directory) / "records.json"
+            input_path.write_text('[{"scores": null}]', encoding="utf-8")
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(script),
+                    "export",
+                    "--input",
+                    str(input_path),
+                    "--format",
+                    "csv",
+                ],
+                cwd=repository,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("invalid evaluation records", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_record_command_preserves_malformed_file_and_reports_error(self):
+        repository = Path(__file__).resolve().parents[1]
+        script = repository / "scripts" / "testbench.py"
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            output_path = Path(temporary_directory) / "records.json"
+            original = '[{"scores": null}]'
+            output_path.write_text(original, encoding="utf-8")
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(script),
+                    "record",
+                    "--evaluation-id",
+                    "eval-2",
+                    "--case-id",
+                    "implement-ascii-slug",
+                    "--agent",
+                    "Test agent",
+                    "--output",
+                    str(output_path),
+                ],
+                cwd=repository,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            after = output_path.read_text(encoding="utf-8")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("invalid evaluation records", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertEqual(after, original)
 
 
 if __name__ == "__main__":

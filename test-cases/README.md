@@ -6,7 +6,7 @@ The code-generation and debugging cases include selected starter fixtures and ex
 
 ## What a test case should contain
 
-Each JSON case records an identifier and title, objective, category, difficulty, starter files, exact task prompt, expected behavior, acceptance criteria, reviewer checklist, and reproduction instructions. The standard-library validator checks these required fields and rejects duplicate IDs.
+Each JSON case lives directly in its category directory and records an identifier and title, objective, category, difficulty, starter files, exact task prompt, expected behavior, acceptance criteria, reviewer checklist, and reproduction instructions. The standard-library validator checks these required fields and rejects duplicate IDs; it ignores JSON assets nested under fixture directories.
 
 Each case should be self-contained where practical and have a bounded scope. State assumptions explicitly. Do not write expected outcomes so vaguely that any result can be called successful.
 
