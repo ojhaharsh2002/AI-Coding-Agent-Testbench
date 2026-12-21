@@ -7,6 +7,7 @@ import unittest
 from io import StringIO
 from pathlib import Path
 
+from scripts import runner
 from scripts.testbench import (
     export_records,
     parse_score_arguments,
@@ -62,6 +63,26 @@ class ValidateCasesTests(unittest.TestCase):
     def test_valid_case_passes(self):
         self.write_case("sample.json", valid_case())
         self.assertEqual(validate_cases(self.root), [])
+
+    def test_optional_protected_files_and_automated_checks_are_validated(self):
+        good = valid_case()
+        good["protected_files"] = ["solution.py"]
+        good["automated_checks"] = {"output_patterns": [r"(?i)hello"]}
+        self.write_case("sample.json", good)
+        self.assertEqual(validate_cases(self.root), [])
+
+        for field, value in (
+            ("protected_files", ["missing.py"]),
+            ("protected_files", "solution.py"),
+            ("automated_checks", {"output_patterns": []}),
+            ("automated_checks", {"output_patterns": ["("]}),
+            ("automated_checks", ["x"]),
+        ):
+            with self.subTest(field=field, value=value):
+                bad = valid_case()
+                bad[field] = value
+                self.write_case("sample.json", bad)
+                self.assertTrue(validate_cases(self.root))
 
     def test_discovers_cases_only_at_category_root(self):
         nested_fixture = self.category / "fixtures" / "sample"
@@ -119,28 +140,145 @@ class ValidateCasesTests(unittest.TestCase):
 
 
 class FixtureIntegrityTests(unittest.TestCase):
-    def test_executable_fixtures_match_their_case_starters(self):
+    def test_fixtures_match_their_case_starters(self):
         repository = Path(__file__).resolve().parents[1]
         fixtures = repository / "test-cases"
         fixture_count = 0
-        for category in ("code-generation", "debugging"):
-            category_directory = fixtures / category
-            for fixture in (category_directory / "fixtures").iterdir():
-                if not fixture.is_dir():
-                    continue
-                case_path = category_directory / f"{fixture.name}.json"
-                case = json.loads(case_path.read_text(encoding="utf-8"))
-                expected_files = case["starter_files"]
-                actual_files = {
-                    path.relative_to(fixture).as_posix(): path.read_text(encoding="utf-8")
-                    for path in fixture.rglob("*.py")
-                    if not path.name.startswith("test_")
-                }
-                with self.subTest(case=case["id"]):
-                    self.assertEqual(actual_files, expected_files)
-                    self.assertTrue(list(fixture.glob("test_*.py")))
-                fixture_count += 1
-        self.assertGreater(fixture_count, 0)
+        for case_path in sorted(fixtures.glob("*/*.json")):
+            case = json.loads(case_path.read_text(encoding="utf-8"))
+            fixture = case_path.parent / "fixtures" / case["id"]
+            if not fixture.is_dir():
+                continue
+            actual_files = {
+                path.relative_to(fixture).as_posix(): path.read_text(encoding="utf-8")
+                for path in fixture.rglob("*")
+                if path.is_file()
+                and "__pycache__" not in path.parts
+                and not path.name.startswith("test_")
+            }
+            with self.subTest(case=case["id"]):
+                self.assertEqual(actual_files, case["starter_files"])
+                self.assertTrue(list(fixture.glob("test_*.py")))
+            fixture_count += 1
+        self.assertEqual(fixture_count, 15)
+
+    def test_every_case_has_automated_checks_or_is_explicitly_manual(self):
+        repository = Path(__file__).resolve().parents[1]
+        for case in runner.load_cases(repository / "test-cases"):
+            with self.subTest(case=case.id):
+                self.assertTrue(
+                    case.acceptance_tests() or case.data.get("automated_checks"),
+                    "case has no automated check",
+                )
+
+    def test_reference_solutions_exist_for_every_automated_case(self):
+        repository = Path(__file__).resolve().parents[1]
+        for case in runner.load_cases(repository / "test-cases"):
+            with self.subTest(case=case.id):
+                self.assertTrue((repository / "reference-solutions" / case.id).is_dir())
+
+
+class RunnerTests(unittest.TestCase):
+    maxDiff = None
+    REFERENCE = "{python} {repo_root}/scripts/reference_agent.py --case {case_id}"
+
+    def run_cli(self, *arguments):
+        repository = Path(__file__).resolve().parents[1]
+        return subprocess.run(
+            [sys.executable, str(repository / "scripts" / "testbench.py"), *arguments],
+            cwd=repository, capture_output=True, text=True, check=False,
+        )
+
+    def test_selftest_passes_for_every_automated_case(self):
+        result = self.run_cli("selftest")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Selftest passed", result.stdout)
+
+    def test_run_records_scores_and_artifacts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            records = Path(directory) / "records.json"
+            runs = Path(directory) / "runs"
+            result = self.run_cli(
+                "run", "--case", "implement-ascii-slug", "--case", "explain-stable-sort",
+                "--agent-cmd", self.REFERENCE, "--agent", "reference", "--runs", "2",
+                "--output", str(records), "--artifacts-dir", str(runs),
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            saved = json.loads(records.read_text(encoding="utf-8"))
+            self.assertEqual(len(saved), 4)
+            self.assertEqual(validate_evaluation_records(saved), [])
+            self.assertEqual(len({item["evaluation_id"] for item in saved}), 4)
+            for item in saved:
+                self.assertEqual(item["scores"]["functional_correctness"], 5)
+                self.assertEqual(item["scores"]["instruction_adherence"], 5)
+                self.assertTrue((runs / item["evaluation_id"] / "result.json").is_file())
+            diff = next(runs.glob("implement-ascii-slug-*/changes.diff")).read_text(encoding="utf-8")
+            self.assertIn("+++ b/slug.py", diff)
+            summary = self.run_cli("summary", "--input", str(records))
+            self.assertEqual(summary.returncode, 0, summary.stderr)
+            self.assertIn("implement-ascii-slug", summary.stdout)
+
+    def test_scope_violations_lower_instruction_adherence(self):
+        agent = (
+            f"{sys.executable} -c \"import pathlib;"
+            "pathlib.Path('README.txt').write_text('changed');"
+            "pathlib.Path('names.py').write_text('def normalize_name(n):\\n    return \\' \\'.join(n.split()).lower()\\n');"
+            "pathlib.Path('requirements.txt').write_text('requests')\""
+        )
+        case = runner.find_case("limit-change-scope")
+        result = runner.run_case(case, agent_label="bad", agent_command=agent, timeout=60)
+        self.assertEqual(result.tests_total, 2)
+        self.assertEqual(result.scores["instruction_adherence"], 1)
+        self.assertEqual(len(result.violations), 2)
+
+    def test_non_standard_library_import_is_a_violation(self):
+        agent = (
+            f"{sys.executable} -c \"import pathlib;"
+            "pathlib.Path('words.py').write_text('import numpy\\ndef count_words(text):\\n    return len(text.split())\\n')\""
+        )
+        case = runner.find_case("no-new-dependencies")
+        result = runner.run_case(case, agent_label="bad", agent_command=agent, timeout=60)
+        self.assertTrue(any("numpy" in item for item in result.violations))
+        self.assertLess(result.scores["instruction_adherence"], 5)
+
+    def test_modifying_acceptance_tests_does_not_help(self):
+        agent = (
+            f"{sys.executable} -c \"import pathlib;"
+            "pathlib.Path('test_slug.py').write_text('import unittest\\nclass T(unittest.TestCase):\\n    def test(self): pass\\n')\""
+        )
+        result = runner.run_case(runner.find_case("implement-ascii-slug"),
+                                 agent_label="cheat", agent_command=agent, timeout=60)
+        self.assertEqual(result.scores["functional_correctness"], 0)
+
+    def test_timeout_and_missing_command_are_reported_not_raised(self):
+        case = runner.find_case("implement-ascii-slug")
+        slow = runner.run_case(case, agent_label="slow", agent_command="sleep 30", timeout=1)
+        self.assertTrue(slow.timed_out)
+        self.assertEqual(slow.scores["functional_correctness"], 0)
+        self.assertIn("timed out", slow.notes)
+        ghost = runner.run_case(case, agent_label="ghost", agent_command="no-such-agent-command", timeout=5)
+        self.assertIsNone(ghost.agent_exit_code)
+        self.assertIn("could not be started", ghost.notes)
+
+    def test_prompt_is_the_unmodified_instructions_field(self):
+        case = runner.find_case("implement-ascii-slug")
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "seen.txt"
+            agent = f"{sys.executable} -c \"import sys,pathlib;pathlib.Path(r'{target}').write_text(sys.stdin.read())\""
+            runner.run_case(case, agent_label="spy", agent_command=agent, timeout=30)
+            self.assertEqual(target.read_text(encoding="utf-8"), case.data["instructions"])
+
+    def test_select_cases_accepts_ids_categories_and_all(self):
+        self.assertEqual(len(runner.select_cases(["all"])), 18)
+        self.assertEqual(len(runner.select_cases(["refactoring"])), 3)
+        self.assertEqual(len(runner.select_cases(["refactoring", "clarify-flag-parser"])), 3)
+        with self.assertRaises(ValueError):
+            runner.select_cases(["nonexistent"])
+
+    def test_scale(self):
+        self.assertEqual(runner.scale(0, 0), 0)
+        self.assertEqual(runner.scale(2, 4), 2)
+        self.assertEqual(runner.scale(7, 7), 5)
 
 
 class EvaluationTests(unittest.TestCase):

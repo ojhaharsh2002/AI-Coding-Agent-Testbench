@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   quality:
-    name: Markdown, benchmark metadata, and Python tests
+    name: Markdown, benchmark metadata, Python tests, and harness selftest
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -28,3 +28,5 @@ jobs:
         run: python scripts/testbench.py validate
       - name: Run Python unit tests
         run: python -m unittest discover -s tests -v
+      - name: Verify the harness (starters fail, reference solutions pass)
+        run: python scripts/testbench.py selftest

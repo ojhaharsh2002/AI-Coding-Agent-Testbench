@@ -40,7 +40,7 @@ Record unavailable tools, network failures, interruptions, timeouts, missing pre
 
 ## Running and verifying a task
 
-The testbench publishes task specifications for controlled, human-supervised evaluation. A task describes an objective, a prompt, starter files, expected behavior, criteria, and a reproduction procedure. Tasks are intended to be run in isolated copies of their fixtures; the repository does not automate agent execution.
+The testbench publishes task specifications for controlled, human-supervised evaluation. A task describes an objective, a prompt, starter files, expected behavior, criteria, and a reproduction procedure. Tasks are intended to be run in isolated copies of their fixtures. `python scripts/testbench.py run` automates that isolation, the agent launch, test execution and basic scope checks, but it does not replace human review of quality, explanations or other rubric criteria.
 
 Choose a case relevant to the question being evaluated. Use the exact instructions in the case and preserve the original starter state for each run. Record the case ID and repository revision, agent/model/version, date, operating environment, configuration, permissions, prompt, and any retries or interventions. Apply the same setup across agents when comparing results, or disclose differences that could affect outcomes.
 

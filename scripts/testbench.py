@@ -8,7 +8,7 @@ import csv
 import json
 import re
 import sys
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 from pathlib import PurePosixPath, PureWindowsPath
 from typing import Any, Callable, TextIO
@@ -166,6 +166,35 @@ def validate_cases(root: Path) -> list[str]:
             errors.append(
                 f"{relative}: 'starter_files' must map safe relative paths to text"
             )
+
+        protected = data.get("protected_files")
+        if protected is not None:
+            if not isinstance(protected, list) or any(
+                not _valid_starter_path(item) or item not in (starter_files or {})
+                for item in protected
+            ):
+                errors.append(
+                    f"{relative}: 'protected_files' must list paths present in 'starter_files'"
+                )
+
+        checks = data.get("automated_checks")
+        if checks is not None:
+            patterns = checks.get("output_patterns") if isinstance(checks, dict) else None
+            if not isinstance(patterns, list) or not patterns:
+                errors.append(
+                    f"{relative}: 'automated_checks' must be an object with a non-empty "
+                    "'output_patterns' array"
+                )
+            else:
+                for pattern in patterns:
+                    try:
+                        if not _nonempty_string(pattern):
+                            raise re.error("pattern must be a non-empty string")
+                        re.compile(pattern)
+                    except re.error as error:
+                        errors.append(
+                            f"{relative}: invalid 'automated_checks' regex: {error}"
+                        )
 
         for field in (
             "acceptance_criteria",
@@ -389,6 +418,144 @@ def _write_output(path: str, write: Callable[[TextIO], None]) -> None:
         write(stream)
 
 
+def append_record(output: str, record: dict[str, Any]) -> None:
+    """Append one validated record to a JSON record file, refusing malformed files."""
+    path = Path(output)
+    records = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+    existing_errors = validate_evaluation_records(records)
+    if existing_errors:
+        raise ValueError(
+            f"{path}: invalid evaluation records:\n" + "\n".join(existing_errors)
+        )
+    if any(item.get("evaluation_id") == record["evaluation_id"] for item in records):
+        raise ValueError(f"evaluation ID '{record['evaluation_id']}' already exists")
+    records.append(record)
+
+    def write_records(stream: TextIO) -> None:
+        json.dump(records, stream, indent=2, ensure_ascii=False)
+        stream.write("\n")
+
+    _write_output(output, write_records)
+
+
+def _load_runner():
+    try:
+        from scripts import runner
+    except ImportError:
+        import runner  # type: ignore[no-redef]
+    return runner
+
+
+def run_command(args: argparse.Namespace) -> int:
+    runner = _load_runner()
+    if args.output == "-":
+        raise ValueError("run output must be a file path")
+    if args.runs < 1:
+        raise ValueError("--runs must be at least 1")
+    validation_errors = validate_cases(args.cases)
+    if validation_errors:
+        raise ValueError("benchmark cases are invalid:\n" + "\n".join(validation_errors))
+    cases = runner.select_cases(args.case, args.cases)
+    label = args.agent or Path(args.agent_cmd.split()[0]).name
+    artifacts = Path(args.artifacts_dir) if args.artifacts_dir else None
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    failures = 0
+    for case in cases:
+        for index in range(1, args.runs + 1):
+            result = runner.run_case(
+                case,
+                agent_label=label,
+                agent_command=args.agent_cmd,
+                timeout=args.timeout,
+                run_index=index,
+                artifacts_root=artifacts,
+                keep_workspace=args.keep_workspace,
+                stamp=stamp,
+            )
+            record = record_evaluation(
+                evaluation_id=result.evaluation_id,
+                case_id=case.id,
+                agent=label,
+                model=args.model,
+                evaluated_on=date.today().isoformat(),
+                scores=result.scores,
+                notes=result.notes,
+            )
+            append_record(args.output, record)
+            shown = ", ".join(f"{k}={v}" for k, v in result.scores.items()) or "no automatic scores"
+            print(f"{case.id} run {index}/{args.runs}: {shown}")
+            if result.agent_exit_code != 0 or result.timed_out:
+                failures += 1
+    print(f"Recorded {len(cases) * args.runs} run(s) in {args.output}.")
+    if failures:
+        print(f"Note: the agent command failed or timed out in {failures} run(s).", file=sys.stderr)
+    return 0
+
+
+def list_command(args: argparse.Namespace) -> int:
+    runner = _load_runner()
+    for case in runner.load_cases(args.cases):
+        automation = (
+            "tests" if case.acceptance_tests()
+            else "keywords" if case.data.get("automated_checks") else "manual"
+        )
+        print(f"{case.id}\t{case.category}\t{case.data['difficulty']}\t{automation}")
+    return 0
+
+
+def summary_command(args: argparse.Namespace) -> int:
+    with Path(args.input).open(encoding="utf-8") as stream:
+        records = json.load(stream)
+    errors = validate_evaluation_records(records)
+    if errors:
+        raise ValueError(f"{args.input}: invalid evaluation records:\n" + "\n".join(errors))
+    grouped: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for record in records:
+        grouped.setdefault((record["case_id"], record["agent"]), []).append(record)
+    rows = [("case", "agent", "runs", "functional_correctness", "instruction_adherence")]
+    for (case_id, agent), items in sorted(grouped.items()):
+        def column(name: str) -> str:
+            return ",".join(str(item["scores"].get(name, "-")) for item in items)
+
+        rows.append(
+            (case_id, agent, str(len(items)), column("functional_correctness"),
+             column("instruction_adherence"))
+        )
+    widths = [max(len(row[i]) for row in rows) for i in range(5)]
+    for row in rows:
+        print("  ".join(cell.ljust(widths[i]) for i, cell in enumerate(row)).rstrip())
+    print("\nPer-run scores are listed side by side. No ranking or cross-case average is computed.")
+    return 0
+
+
+def selftest_command(args: argparse.Namespace) -> int:
+    """Prove the harness works: a do-nothing agent must fail, the reference agent must pass."""
+    runner = _load_runner()
+    reference = f"{{python}} {{repo_root}}/scripts/reference_agent.py --case {{case_id}}"
+    noop = "{python} -c pass"
+    problems = []
+    cases = runner.load_cases(args.cases)
+    for case in cases:
+        automated = bool(case.acceptance_tests() or case.data.get("automated_checks"))
+        if not automated:
+            print(f"skip   {case.id} (no automated checks)")
+            continue
+        base = runner.run_case(case, agent_label="noop", agent_command=noop, timeout=60)
+        good = runner.run_case(case, agent_label="reference", agent_command=reference, timeout=60)
+        base_fc = base.scores.get("functional_correctness")
+        good_fc = good.scores.get("functional_correctness")
+        good_ia = good.scores.get("instruction_adherence")
+        ok = base_fc is not None and base_fc < 5 and good_fc == 5 and good_ia == 5
+        print(f"{'ok    ' if ok else 'FAILED'} {case.id}: noop={base_fc} reference={good_fc}/{good_ia}")
+        if not ok:
+            problems.append(case.id)
+    if problems:
+        print("selftest failed for: " + ", ".join(problems), file=sys.stderr)
+        return 1
+    print("Selftest passed: starters fail, reference solutions pass.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Validate test cases and record/export benchmark evaluations."
@@ -429,6 +596,42 @@ def build_parser() -> argparse.ArgumentParser:
         help="JSON record file to append to (default: evaluations/records.json)",
     )
 
+    default_cases = Path(__file__).resolve().parents[1] / "test-cases"
+
+    run = commands.add_parser(
+        "run",
+        help="run an agent command on cases and record automatic scores",
+        description=(
+            "Run an agent command in a disposable workspace for each selected case. "
+            "The command template may use {prompt}, {prompt_file}, {case_id}, "
+            "{workspace}, {repo_root} and {python}; the instructions are also sent on stdin."
+        ),
+    )
+    run.add_argument("--case", action="append", required=True,
+                     help="case ID, category name, or 'all' (repeatable)")
+    run.add_argument("--agent-cmd", required=True, help="agent command template (see above)")
+    run.add_argument("--agent", help="agent name for the record (default: command name)")
+    run.add_argument("--model", default="unknown", help="model name for the record")
+    run.add_argument("--runs", type=int, default=1, help="repeat each case N times")
+    run.add_argument("--timeout", type=int, default=900, help="per-run agent timeout in seconds")
+    run.add_argument("--cases", type=Path, default=default_cases)
+    run.add_argument("--output", default="evaluations/records.json")
+    run.add_argument("--artifacts-dir", default="evaluations/runs",
+                     help="where prompts, outputs and diffs are saved (empty to disable)")
+    run.add_argument("--keep-workspace", action="store_true",
+                     help="also save the final workspace in the artifacts directory")
+
+    listing = commands.add_parser("list", help="list cases and how they are scored")
+    listing.add_argument("--cases", type=Path, default=default_cases)
+
+    summary = commands.add_parser("summary", help="show per-case scores from a record file")
+    summary.add_argument("--input", default="evaluations/records.json")
+
+    selftest = commands.add_parser(
+        "selftest", help="check the harness with a do-nothing agent and reference solutions"
+    )
+    selftest.add_argument("--cases", type=Path, default=default_cases)
+
     export = commands.add_parser("export", help="export evaluation records as JSON or CSV")
     export.add_argument("--input", default="evaluations/records.json")
     export.add_argument("--format", choices=("json", "csv"), required=True)
@@ -447,6 +650,15 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
             print(f"Validated {len(_case_files(args.root))} benchmark cases.")
             return 0
+
+        if args.command == "run":
+            return run_command(args)
+        if args.command == "list":
+            return list_command(args)
+        if args.command == "summary":
+            return summary_command(args)
+        if args.command == "selftest":
+            return selftest_command(args)
 
         if args.command == "record":
             if args.output == "-":

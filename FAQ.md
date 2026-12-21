@@ -2,7 +2,7 @@
 
 ## What is this project?
 
-It is a community testbench with curated task specifications, local metadata/scoring utilities, documentation, and contribution templates. It is not an agent execution runner, and no agent evaluation results have been published.
+It is a community testbench with curated task specifications, local metadata/scoring utilities, documentation, and contribution templates. It includes a command-line runner that can execute any command-line coding agent on the tasks and score the outcome with acceptance tests, but the runner has so far only been checked with a do-nothing agent and reference solutions, and no agent evaluation results have been published.
 
 ## Why compare coding agents?
 

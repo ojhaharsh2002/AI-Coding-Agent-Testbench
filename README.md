@@ -4,7 +4,7 @@ An open-source community testbench for evaluating AI coding agents through repro
 
 This project helps developers understand how coding agents behave on specific tasks. It does not claim that one tool is universally better than another. Results are useful only in the context of their task, setup, date, and evidence.
 
-> **Project status:** The repository contains 18 curated task specifications and local metadata/scoring utilities. It does not execute coding agents, and no agent evaluation results have been published.
+> **Project status:** The repository contains 18 curated task specifications with automated checks, a runner that executes any command-line coding agent on them and scores the result, and local record/export utilities. The harness is verified with a do-nothing agent and checked-in reference solutions only. No real coding agent has been evaluated and no agent results have been published.
 
 ## Contents
 
@@ -59,7 +59,7 @@ This is an independent community project, not an official project or endorsement
 5. Record results with the [evaluation template](evaluations/evaluation-template.md) and, when useful, the [test-run template](evaluations/test-run-template.md).
 6. Submit a report for review. Reports are not official findings until accepted and merged; acceptance does not imply vendor endorsement.
 
-Agent runs remain manual: the utilities validate case metadata and manage human-entered evaluation records, but do not launch agents or judge their output. Read the [testing methodology](docs/testing-methodology.md) and [reproducibility guide](docs/reproducibility.md) before comparing results.
+Runs can be manual or automated. `python scripts/testbench.py run` launches an agent command in a disposable workspace and scores it with the case's acceptance tests; it automates only `functional_correctness` and `instruction_adherence`. Every other criterion, and the quality of explanations, still needs a human reviewer. Read the [testing methodology](docs/testing-methodology.md) and [reproducibility guide](docs/reproducibility.md) before comparing results.
 
 ## Evaluation criteria
 
@@ -69,15 +69,34 @@ The proposed criteria are functional correctness, instruction adherence, code qu
 
 1. Clone the repository: `git clone https://github.com/ojhaharsh2002/AI-Coding-Agent-Testbench.git`
 2. Read [Getting started](docs/getting-started.md) and select a category under [`test-cases/`](test-cases/README.md).
-3. Perform a manual run using a test case's recorded instructions. Do not send secrets or private code to an agent or publish them in this repository.
-4. Record the conditions, output, and verification evidence using the templates in [`evaluations/`](evaluations/README.md).
-5. Submit a pull request or use the appropriate [issue template](.github/ISSUE_TEMPLATE/).
+3. Check the harness works on your machine: `python scripts/testbench.py selftest`.
+4. Run an agent on a case (see below), or perform a manual run using a case's recorded instructions. Do not send secrets or private code to an agent or publish them in this repository.
+5. Record the conditions, output, and verification evidence using the templates in [`evaluations/`](evaluations/README.md).
+6. Submit a pull request or use the appropriate [issue template](.github/ISSUE_TEMPLATE/).
 
-Agent execution and output verification are manual. The included CLI checks task definitions and can store scores and export review data; it does not run an agent.
+### Running an agent automatically
+
+```sh
+python scripts/testbench.py list
+python scripts/testbench.py run --case implement-ascii-slug \
+  --agent-cmd 'my-agent --prompt-file {prompt_file}' \
+  --agent "My agent 1.2" --model "model-name" --runs 3
+python scripts/testbench.py summary
+```
+
+For each case and run the runner:
+
+1. writes the case's starter files into a fresh temporary directory;
+2. starts your command there, sending the case's `instructions` text unchanged on stdin and through the placeholders `{prompt}`, `{prompt_file}`, `{case_id}`, `{workspace}`, `{repo_root}` and `{python}`, with a timeout (default 900 s);
+3. copies the hidden acceptance tests in only after the agent has finished, and runs them;
+4. checks scope rules: protected files unchanged, no dependency manifests added, no non-standard-library imports;
+5. appends a record to `evaluations/records.json` and saves the prompt, agent output, test output and a diff of the changes under `evaluations/runs/<evaluation-id>/`.
+
+Scoring is `functional_correctness` = 5 × passed tests / total tests (rounded), and `instruction_adherence` = 5 minus 2 per scope violation (minimum 0). For the three code-explanation cases there are no tests; the agent's stdout is matched against keyword patterns, which is only a heuristic and must be reviewed by a person. Agent commands run with your user's permissions and environment, so use a sandbox or container for agents you do not fully trust. The agent command only needs to edit files in its working directory; how you make a particular agent run headless and auto-approve edits is specific to that agent, so check its documentation. The runner has not been exercised against real third-party agents in this repository.
 
 ## Validate and record evaluations
 
-Python 3.10 or later is required; the utilities use only the standard library.
+Python 3.10 or later is required; the utilities use only the standard library. The `run` and `selftest` commands use POSIX process groups, so run them on Linux, macOS, or WSL.
 
 ```sh
 python scripts/testbench.py validate
@@ -114,9 +133,11 @@ Use the [evaluation submission issue template](.github/ISSUE_TEMPLATE/evaluation
 - `docs/` — project guidance, methodology, criteria, and reference material.
 - `test-cases/` — category-specific guidance for community test cases.
 - `test-cases/<category>/*.json` — 18 validated benchmark task specifications.
-- `test-cases/code-generation/fixtures/` and `test-cases/debugging/fixtures/` — selected runnable starters and acceptance tests.
+- `reference-solutions/` — known-good solutions used only to verify the harness (`selftest`); never show them to an agent under test.
+- `test-cases/<category>/fixtures/<case-id>/` — runnable starters and acceptance tests for the 15 coding cases.
 - `evaluations/` — report formats, an explicitly fictional example, and local score records.
-- `scripts/testbench.py` — standard-library validator and evaluation record/export CLI.
+- `scripts/testbench.py` — standard-library CLI: validate, list, run, selftest, record, summary, export.
+- `scripts/runner.py` and `scripts/reference_agent.py` — the execution/scoring engine and a stand-in agent for harness checks.
 - `tests/` — automated unit tests for the utility.
 - `bug-reports/` — guidance for reporting agent or testbench problems.
 - `reports/` — requirements and format for community reports.
@@ -129,7 +150,7 @@ No results, rankings, test counts, or execution claims are published without sup
 
 ## Project status and roadmap
 
-The repository provides 18 task specifications, metadata validation, local score recording/export, documentation, templates, policies, and CI checks. The tasks are not run automatically, there are no agent integrations or result database, and no agent evaluation findings have been published. Planned work is tracked in the [roadmap](ROADMAP.md); planned items are not implemented features.
+The repository provides 18 task specifications (15 with executable acceptance tests, 3 with keyword checks), a command-line runner with automatic scoring, checked-in reference solutions used to verify the harness, metadata validation, local score recording/export, documentation, templates, policies, and CI checks. There are no built-in integrations for specific agents (you supply the command), no result database, and no agent evaluation findings have been published. Planned work is tracked in the [roadmap](ROADMAP.md); planned items are not implemented features.
 
 ## License
 

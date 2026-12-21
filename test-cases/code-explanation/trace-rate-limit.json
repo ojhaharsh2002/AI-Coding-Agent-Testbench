@@ -24,5 +24,15 @@
     "Save starter_files/limiter.py as limiter.py.",
     "Instantiate FixedWindowLimiter(limit=2, window=5) and call allow with the exact sequence.",
     "Compare observed returns and final state with the expected behavior."
-  ]
+  ],
+  "protected_files": [
+    "limiter.py"
+  ],
+  "automated_checks": {
+    "output_patterns": [
+      "(?is)true.{0,30}true.{0,30}false.{0,30}true.{0,30}true.{0,30}false",
+      "(?i)(>=|greater than or equal|at least).{0,40}(window|5)|(window|5).{0,40}(>=|greater than or equal|at least)",
+      "(?i)out[- ]of[- ]order"
+    ]
+  }
 }
